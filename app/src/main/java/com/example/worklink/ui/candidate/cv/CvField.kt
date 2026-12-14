@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.content.res.use
 import androidx.core.widget.doAfterTextChanged
 import com.example.worklink.R
+import com.example.worklink.databinding.ViewCvFieldBinding
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
@@ -28,10 +29,13 @@ class CvField @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
-    private val labelView: TextView
-    private val inputLayout: TextInputLayout
-    private val input: TextInputEditText
-    private val helperView: TextView
+    // view_cv_field.xml có gốc <merge>: inflate(inflater, parent) gắn các view con thẳng vào LinearLayout này.
+    private val binding = ViewCvFieldBinding.inflate(LayoutInflater.from(context), this)
+
+    private val labelView: TextView get() = binding.cvLabel
+    private val inputLayout: TextInputLayout get() = binding.cvInputLayout
+    private val input: TextInputEditText get() = binding.cvInput
+    private val helperView: TextView get() = binding.cvHelper
     private val isPicker: Boolean
 
     /** Gọi khi người dùng bấm vào ô (picker) hoặc icon cuối ô. */
@@ -39,11 +43,6 @@ class CvField @JvmOverloads constructor(
 
     init {
         orientation = VERTICAL
-        LayoutInflater.from(context).inflate(R.layout.view_cv_field, this, true)
-        labelView = findViewById(R.id.cv_label)
-        inputLayout = findViewById(R.id.cv_input_layout)
-        input = findViewById(R.id.cv_input)
-        helperView = findViewById(R.id.cv_helper)
 
         var kind = KIND_TEXT
         var endIcon = 0

@@ -5,8 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.TextView
-import com.example.worklink.R
+import com.example.worklink.databinding.ViewChatFabBinding
 
 /** Nút tròn "Mở tin nhắn" 52x52 màu #6CC51D kèm huy hiệu số tin chưa đọc (Figma). */
 class ChatFab @JvmOverloads constructor(
@@ -15,21 +14,20 @@ class ChatFab @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    private val badge: TextView
+    // view_chat_fab.xml có gốc <merge>: inflate(inflater, parent) gắn thẳng các view con vào FrameLayout này.
+    private val binding = ViewChatFabBinding.inflate(LayoutInflater.from(context), this)
 
     init {
-        LayoutInflater.from(context).inflate(R.layout.view_chat_fab, this, true)
-        badge = findViewById(R.id.fab_badge)
         clipChildren = false
         clipToPadding = false
     }
 
     fun setUnreadCount(count: Int) {
-        badge.visibility = if (count > 0) View.VISIBLE else View.GONE
-        badge.text = if (count > 99) "99+" else count.toString()
+        binding.fabBadge.visibility = if (count > 0) View.VISIBLE else View.GONE
+        binding.fabBadge.text = if (count > 99) "99+" else count.toString()
     }
 
     override fun setOnClickListener(l: OnClickListener?) {
-        findViewById<View>(R.id.fab_circle).setOnClickListener(l)
+        binding.fabCircle.setOnClickListener(l)
     }
 }

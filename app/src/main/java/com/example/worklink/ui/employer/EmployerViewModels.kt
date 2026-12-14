@@ -9,17 +9,17 @@ import com.example.worklink.data.model.InboxFilter
 import com.example.worklink.data.model.filterBy
 import com.example.worklink.data.repository.EmployerRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
+import kotlinx.coroutines.flow.Flow
 
 private const val STOP_TIMEOUT_MS = 5_000L
 
-/** Trang chủ Nhà tuyển dụng. null = đang tải. */
+/** Trang chủ Nhà tuyển dụng. LiveData chưa phát = đang tải. */
 class EmployerHomeViewModel(repo: EmployerRepository) : ViewModel() {
-    val state: StateFlow<EmployerHomeState?> = repo.observeHome()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    val state: LiveData<EmployerHomeState> = repo.observeHome()
+        .asLiveData()
 }
 
 /** Hộp thư. Bộ lọc + từ khóa giữ ở đây để xoay màn hình không mất. */
@@ -28,19 +28,21 @@ class EmployerInboxViewModel(repo: EmployerRepository) : ViewModel() {
     private val _filter = MutableStateFlow(InboxFilter.ALL)
     private val _query = MutableStateFlow("")
 
-    val filter: StateFlow<InboxFilter> = _filter
-    val query: StateFlow<String> get() = _query
+    val filter: LiveData<InboxFilter> = _filter.asLiveData()
 
-    private val inbox: StateFlow<EmployerInboxState> = repo.observeInbox()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), EmployerInboxState(emptyList()))
+    /** Giá trị hiện tại để Fragment đọc khi vẽ (ví dụ chọn câu báo trống phù hợp). */
+    val currentFilter: InboxFilter get() = _filter.value
+    val currentQuery: String get() = _query.value
+
+    private val inbox: Flow<EmployerInboxState> = repo.observeInbox()
 
     /** Toàn bộ cuộc trò chuyện (dải đang hoạt động + tổng chưa đọc). */
-    val state: StateFlow<EmployerInboxState> = inbox
+    val state: LiveData<EmployerInboxState> = inbox.asLiveData()
 
     /** Danh sách đã lọc theo bộ lọc + từ khóa. */
-    val visible: StateFlow<List<Conversation>> = combine(inbox, _filter, _query) { state, filter, query ->
+    val visible: LiveData<List<Conversation>> = combine(inbox, _filter, _query) { state, filter, query ->
         state.conversations.filterBy(filter, query)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    }.asLiveData()
 
     fun setFilter(filter: InboxFilter) { _filter.value = filter }
     fun setQuery(query: String) { _query.value = query }

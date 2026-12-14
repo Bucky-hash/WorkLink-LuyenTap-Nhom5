@@ -1,7 +1,5 @@
 package com.example.worklink.ui.employer.applicants
 
-import android.widget.RadioGroup
-import android.widget.TextView
 import androidx.fragment.app.FragmentActivity
 import com.example.worklink.R
 import com.example.worklink.core.ext.toast
@@ -11,11 +9,11 @@ import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.util.Calendar
 import java.util.TimeZone
+import com.example.worklink.databinding.DialogScheduleInterviewBinding
 
 /**
  * Đặt lịch phỏng vấn: chọn ngày -> chọn giờ -> hình thức + ghi chú -> [onPicked].
@@ -57,19 +55,19 @@ fun FragmentActivity.showScheduleInterview(onPicked: (startAt: Long, mode: Inter
 }
 
 private fun FragmentActivity.askModeAndNote(startAt: Long, onPicked: (Long, InterviewMode, String) -> Unit) {
-    val content = layoutInflater.inflate(R.layout.dialog_schedule_interview, null)
-    content.findViewById<TextView>(R.id.tv_schedule_time).text = formatDateTime(startAt)
+    val dialogBinding = DialogScheduleInterviewBinding.inflate(layoutInflater)
+    dialogBinding.tvScheduleTime.text = formatDateTime(startAt)
     MaterialAlertDialogBuilder(this)
         .setTitle(R.string.schedule_title)
-        .setView(content)
+        .setView(dialogBinding.root)
         .setNegativeButton(R.string.common_cancel, null)
         .setPositiveButton(R.string.schedule_confirm) { _, _ ->
-            val mode = if (content.findViewById<RadioGroup>(R.id.rg_schedule_mode).checkedRadioButtonId == R.id.rb_schedule_onsite) {
+            val mode = if (dialogBinding.rgScheduleMode.checkedRadioButtonId == R.id.rb_schedule_onsite) {
                 InterviewMode.ONSITE
             } else {
                 InterviewMode.ONLINE
             }
-            val note = content.findViewById<TextInputEditText>(R.id.et_schedule_note).text?.toString().orEmpty()
+            val note = dialogBinding.etScheduleNote.text?.toString().orEmpty()
             onPicked(startAt, mode, note)
         }
         .show()

@@ -14,6 +14,10 @@ room = "2.8.5"
 ksp = "2.3.13"
 # Đọc chữ trong PDF (giai đoạn D1)
 pdfboxAndroid = "2.0.27.0"
+# Lecture 7: Fragment Result API (setFragmentResult / setFragmentResultListener)
+fragmentKtx = "1.8.9"
+# Lecture 8: LiveData + observe(viewLifecycleOwner); asLiveData() đổi Flow của Room sang LiveData
+lifecycleLivedataKtx = "2.10.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -27,6 +31,8 @@ androidx-constraintlayout = { group = "androidx.constraintlayout", name = "const
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
+androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycleLivedataKtx" }
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 
 [plugins]

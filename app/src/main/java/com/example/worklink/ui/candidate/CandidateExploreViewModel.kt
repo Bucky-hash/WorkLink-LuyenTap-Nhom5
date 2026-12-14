@@ -10,11 +10,10 @@ import com.example.worklink.data.repository.CvRepository
 import com.example.worklink.data.repository.JobRepository
 import com.example.worklink.data.util.foldForSearch
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 /** Bộ lọc thủ công của màn Khám phá (giữ trong ViewModel nên xoay màn hình không mất). */
 data class ExploreFilter(
@@ -53,7 +52,7 @@ class CandidateExploreViewModel(
 
     private val filter = MutableStateFlow(ExploreFilter())
 
-    val state: StateFlow<ExploreState> = combine(
+    val state: LiveData<ExploreState> = combine(
         jobRepository.observeApprovedJobs(),
         jobRepository.observeSavedJobIds(),
         cvRepository.observeMyLatest(),
@@ -80,7 +79,7 @@ class CandidateExploreViewModel(
             savedIds = savedIds.toSet(),
             displayName = cv?.cv?.fullName.orEmpty()
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ExploreState())
+    }.asLiveData()
 
     fun setKeyword(keyword: String) { filter.value = filter.value.copy(keyword = keyword.trim()) }
     fun toggleProgramming() { filter.value = filter.value.copy(onlyProgramming = !filter.value.onlyProgramming) }

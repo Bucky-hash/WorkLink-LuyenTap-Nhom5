@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.doAfterTextChanged
 import com.example.worklink.R
+import com.example.worklink.databinding.IncludeAuthHeaderBinding
 import com.google.android.material.textfield.TextInputLayout
 
 enum class AuthTab { REGISTER, LOGIN }
@@ -15,14 +16,14 @@ enum class AuthTab { REGISTER, LOGIN }
 /**
  * Gắn header dùng chung (include_auth_header): đánh dấu tab đang chọn và bắt sự kiện bấm tab kia.
  * [subtitleRes] = null thì ẩn dòng phụ dưới "worklink" (Figma Đăng ký không có dòng này).
+ * Nhận ViewBinding của header (binding.authHeader) thay vì tìm view bằng findViewById.
  */
-internal fun Activity.bindAuthHeader(
+internal fun IncludeAuthHeaderBinding.setupTabs(
     selected: AuthTab,
     subtitleRes: Int?,
     onOtherTabClick: (AuthTab) -> Unit
 ) {
-    val subtitle = findViewById<TextView>(R.id.auth_subtitle)
-    if (subtitleRes == null) subtitle.visibility = View.GONE else subtitle.setText(subtitleRes)
+    if (subtitleRes == null) authSubtitle.visibility = View.GONE else authSubtitle.setText(subtitleRes)
 
     fun render(label: TextView, underline: View, active: Boolean) {
         label.setTextAppearance(
@@ -32,21 +33,13 @@ internal fun Activity.bindAuthHeader(
         underline.visibility = if (active) View.VISIBLE else View.INVISIBLE
     }
 
-    render(
-        findViewById(R.id.tab_register_label),
-        findViewById(R.id.tab_register_underline),
-        selected == AuthTab.REGISTER
-    )
-    render(
-        findViewById(R.id.tab_login_label),
-        findViewById(R.id.tab_login_underline),
-        selected == AuthTab.LOGIN
-    )
+    render(tabRegisterLabel, tabRegisterUnderline, selected == AuthTab.REGISTER)
+    render(tabLoginLabel, tabLoginUnderline, selected == AuthTab.LOGIN)
 
-    findViewById<View>(R.id.tab_register).setOnClickListener {
+    tabRegister.setOnClickListener {
         if (selected != AuthTab.REGISTER) onOtherTabClick(AuthTab.REGISTER)
     }
-    findViewById<View>(R.id.tab_login).setOnClickListener {
+    tabLogin.setOnClickListener {
         if (selected != AuthTab.LOGIN) onOtherTabClick(AuthTab.LOGIN)
     }
 }

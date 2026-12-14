@@ -50,4 +50,7 @@
 
     <!-- Hộp thoại xem tin tuyển dụng (Admin "Xem chi tiết", Nhà tuyển dụng "Xem tin") -->
     <string name="job_dialog_body">%1$s\n%2$s · %3$s\nMức lương: %4$s\nKỹ năng: %5$s\n\nMô tả:\n%6$s\n\nYêu cầu:\n%7$s</string>
+
+    <!-- Nút hành động của Snackbar (Lecture 5: Snackbar có nút Action, ví dụ Hoàn tác) -->
+    <string name="common_undo">HOÀN TÁC</string>
 </resources>

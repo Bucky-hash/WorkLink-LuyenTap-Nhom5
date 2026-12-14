@@ -6,14 +6,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -29,11 +24,14 @@ import com.example.worklink.data.repository.NotificationRepository
 import com.example.worklink.ui.common.relativeTime
 import java.util.Calendar
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.example.worklink.databinding.FragmentNotificationsBinding
+import com.example.worklink.databinding.ItemNotificationBinding
+import com.example.worklink.databinding.ItemSectionHeaderBinding
+import androidx.fragment.app.FragmentContainerView
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 data class NotificationsState(
     val loaded: Boolean = false,
@@ -46,14 +44,14 @@ class NotificationsViewModel(private val repository: NotificationRepository) : V
 
     private val onlyUnread = MutableStateFlow(false)
 
-    val state: StateFlow<NotificationsState> = combine(repository.observeMine(), onlyUnread) { all, unread ->
+    val state: LiveData<NotificationsState> = combine(repository.observeMine(), onlyUnread) { all, unread ->
         NotificationsState(
             loaded = true,
             onlyUnread = unread,
             unreadCount = all.count { !it.isRead },
             items = if (unread) all.filter { !it.isRead } else all
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationsState())
+    }.asLiveData()
 
     fun setOnlyUnread(value: Boolean) { onlyUnread.value = value }
     fun markRead(id: Long) { viewModelScope.launch { repository.markRead(id) } }
@@ -64,51 +62,60 @@ class NotificationsViewModel(private val repository: NotificationRepository) : V
  * Tab Thông báo dùng chung cho 3 vai trò (Figma "Ứng viên - Thông báo"), đọc bảng notifications.
  * Bấm một thông báo để đánh dấu đã đọc. Nhóm theo Hôm nay / Hôm qua / Trước đó.
  */
-class NotificationsFragment : BaseFragment(R.layout.fragment_notifications) {
+class NotificationsFragment : BaseFragment() {
+
+    private var _binding: FragmentNotificationsBinding? = null
+    private val binding get() = _binding!!
 
     private val viewModel by lazy {
         val repo = requireContext().appContainer.notificationRepository
         ViewModelProvider(this, simpleViewModelFactory { NotificationsViewModel(repo) })[NotificationsViewModel::class.java]
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<View>(R.id.btn_notifications_back).apply {
+        binding.btnNotificationsBack.apply {
             isVisible = arguments?.getBoolean(ARG_SHOW_BACK) == true
             setOnClickListener { requireActivity().finish() }
         }
-        val unread = view.findViewById<TextView>(R.id.tv_notifications_unread)
-        val empty = view.findViewById<TextView>(R.id.tv_notifications_empty)
-        val filterAll = view.findViewById<TextView>(R.id.tv_notifications_filter_all)
-        val filterUnread = view.findViewById<TextView>(R.id.tv_notifications_filter_unread)
+        val unread = binding.tvNotificationsUnread
+        val empty = binding.tvNotificationsEmpty
+        val filterAll = binding.tvNotificationsFilterAll
+        val filterUnread = binding.tvNotificationsFilterUnread
         filterAll.setOnClickListener { viewModel.setOnlyUnread(false) }
         filterUnread.setOnClickListener { viewModel.setOnlyUnread(true) }
-        view.findViewById<View>(R.id.tv_notifications_mark_all).setOnClickListener { viewModel.markAllRead() }
+        binding.tvNotificationsMarkAll.setOnClickListener { viewModel.markAllRead() }
 
         val adapter = NotificationAdapter { viewModel.markRead(it.id) }
-        view.findViewById<RecyclerView>(R.id.rv_notifications).apply {
+        binding.rvNotifications.apply {
             layoutManager = LinearLayoutManager(requireContext())
             this.adapter = adapter
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
-                    if (!state.loaded) return@collect
-                    filterAll.isSelected = !state.onlyUnread
-                    filterUnread.isSelected = state.onlyUnread
-                    unread.text = if (state.unreadCount > 0) {
-                        getString(R.string.notifications_unread_count, state.unreadCount)
-                    } else {
-                        getString(R.string.notifications_all_read)
-                    }
-                    adapter.submitList(group(state.items))
-                    empty.isVisible = state.items.isEmpty()
-                    empty.setText(if (state.onlyUnread) R.string.notifications_empty_unread else R.string.notifications_empty)
-                }
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            if (!state.loaded) return@observe
+            filterAll.isSelected = !state.onlyUnread
+            filterUnread.isSelected = state.onlyUnread
+            unread.text = if (state.unreadCount > 0) {
+                getString(R.string.notifications_unread_count, state.unreadCount)
+            } else {
+                getString(R.string.notifications_all_read)
             }
+            adapter.submitList(group(state.items))
+            empty.isVisible = state.items.isEmpty()
+            empty.setText(if (state.onlyUnread) R.string.notifications_empty_unread else R.string.notifications_empty)
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
     }
 
     /** Chèn tiêu đề nhóm theo ngày (danh sách đã sắp mới nhất trước). */
@@ -145,24 +152,31 @@ class NotificationsFragment : BaseFragment(R.layout.fragment_notifications) {
 
         override fun getItemViewType(position: Int) = if (getItem(position) is Row.Header) TYPE_HEADER else TYPE_ITEM
 
+        /** Hai kiểu dòng, mỗi kiểu một ViewHolder giữ ViewBinding riêng (Lecture 8). */
+        class HeaderHolder(val binding: ItemSectionHeaderBinding) : RecyclerView.ViewHolder(binding.root)
+        class ItemHolder(val binding: ItemNotificationBinding) : RecyclerView.ViewHolder(binding.root)
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
-            val layout = if (viewType == TYPE_HEADER) R.layout.item_section_header else R.layout.item_notification
-            return object : RecyclerView.ViewHolder(inflater.inflate(layout, parent, false)) {}
+            return if (viewType == TYPE_HEADER) {
+                HeaderHolder(ItemSectionHeaderBinding.inflate(inflater, parent, false))
+            } else {
+                ItemHolder(ItemNotificationBinding.inflate(inflater, parent, false))
+            }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val view = holder.itemView
             when (val row = getItem(position)) {
-                is Row.Header -> (view as TextView).setText(row.titleRes)
+                is Row.Header -> (holder as HeaderHolder).binding.tvSectionHeader.setText(row.titleRes)
                 is Row.Item -> {
+                    val b = (holder as ItemHolder).binding
                     val n = row.notification
-                    view.findViewById<TextView>(R.id.tv_notification_title).text = n.title
-                    view.findViewById<TextView>(R.id.tv_notification_body).text = n.body
-                    view.findViewById<TextView>(R.id.tv_notification_time).text = view.context.relativeTime(n.createdAt)
-                    view.findViewById<View>(R.id.v_notification_unread_dot).isVisible = !n.isRead
-                    view.alpha = if (n.isRead) READ_ALPHA else 1f
-                    view.setOnClickListener { if (!n.isRead) onClick(n) }
+                    b.tvNotificationTitle.text = n.title
+                    b.tvNotificationBody.text = n.body
+                    b.tvNotificationTime.text = b.root.context.relativeTime(n.createdAt)
+                    b.vNotificationUnreadDot.isVisible = !n.isRead
+                    b.root.alpha = if (n.isRead) READ_ALPHA else 1f
+                    b.root.setOnClickListener { if (!n.isRead) onClick(n) }
                 }
             }
         }
@@ -198,10 +212,12 @@ class NotificationsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = FrameLayout(this).apply { id = R.id.notifications_container }
+        // Khung chứa Fragment chuẩn Jetpack (Lecture 7): FragmentContainerView thay cho FrameLayout.
+        val container = FragmentContainerView(this).apply { id = R.id.notifications_container }
         setContentView(container)
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
                 .replace(R.id.notifications_container, NotificationsFragment.newInstance(showBack = true))
                 .commit()
         }

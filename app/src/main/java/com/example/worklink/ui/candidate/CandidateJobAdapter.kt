@@ -1,19 +1,19 @@
 package com.example.worklink.ui.candidate
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
-import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 import com.example.worklink.R
-import android.widget.ImageView
+import com.example.worklink.databinding.ItemCandidateLatestJobBinding
+import com.example.worklink.databinding.ItemCandidateRecommendedJobBinding
 
 /**
  * Danh sách việc làm (Khám phá, Đã lưu). Hai kiểu thẻ: ngang (Đề xuất) và dọc (Cập nhật mới / Đã lưu).
  * Dữ liệu là bất biến: đổi trạng thái lưu thì gửi danh sách mới qua submitList, DiffUtil tự cập nhật đúng dòng.
+ * ViewHolder giữ ViewBinding của dòng (Lecture 8), không dùng findViewById.
  */
 class CandidateJobAdapter(
     private val isHorizontalCard: Boolean,
@@ -21,34 +21,41 @@ class CandidateJobAdapter(
     private val onBookmarkClick: (CandidateJobItem) -> Unit
 ) : ListAdapter<CandidateJobItem, CandidateJobAdapter.CandidateJobViewHolder>(DIFF) {
 
-    inner class CandidateJobViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    /** binding là ItemCandidateRecommendedJobBinding (thẻ ngang) hoặc ItemCandidateLatestJobBinding (thẻ dọc). */
+    inner class CandidateJobViewHolder(
+        private val binding: ViewBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
         fun bind(job: CandidateJobItem) {
-            if (isHorizontalCard) bindRecommendedCard(job) else bindLatestCard(job)
-            itemView.setOnClickListener { onJobClick(job) }
+            when (binding) {
+                is ItemCandidateRecommendedJobBinding -> bindRecommendedCard(binding, job)
+                is ItemCandidateLatestJobBinding -> bindLatestCard(binding, job)
+            }
+            binding.root.setOnClickListener { onJobClick(job) }
         }
 
-        private fun bindRecommendedCard(job: CandidateJobItem) {
-            itemView.findViewById<TextView>(R.id.tv_candidate_rec_job_title).text = job.title
-            itemView.findViewById<TextView>(R.id.tv_candidate_rec_company_name).text = job.company
-            itemView.findViewById<TextView>(R.id.tv_candidate_rec_location).text = job.location
-            itemView.findViewById<TextView>(R.id.tv_candidate_rec_posted_time).text = job.postedTime
-            itemView.findViewById<TextView>(R.id.tv_candidate_rec_source).text = job.badge
-            itemView.findViewById<ImageView>(R.id.iv_candidate_rec_company_logo).setImageResource(R.drawable.ic_briefcase)
+        private fun bindRecommendedCard(b: ItemCandidateRecommendedJobBinding, job: CandidateJobItem) {
+            b.tvCandidateRecJobTitle.text = job.title
+            b.tvCandidateRecCompanyName.text = job.company
+            b.tvCandidateRecLocation.text = job.location
+            b.tvCandidateRecPostedTime.text = job.postedTime
+            b.tvCandidateRecSource.text = job.badge
+            b.ivCandidateRecCompanyLogo.setImageResource(R.drawable.ic_briefcase)
 
-            itemView.findViewById<ImageButton>(R.id.btn_candidate_rec_bookmark).apply {
+            b.btnCandidateRecBookmark.apply {
                 renderBookmark(job.isSaved)
                 setOnClickListener { onBookmarkClick(job) }
             }
         }
 
-        private fun bindLatestCard(job: CandidateJobItem) {
-            itemView.findViewById<TextView>(R.id.tv_candidate_latest_job_title).text = job.title
-            itemView.findViewById<TextView>(R.id.tv_candidate_latest_company_name).text = job.company
-            itemView.findViewById<TextView>(R.id.tv_candidate_latest_meta).text =
-                itemView.context.getString(R.string.candidate_job_meta, job.location, job.postedTime)
-            itemView.findViewById<ImageView>(R.id.iv_candidate_latest_company_logo).setImageResource(R.drawable.ic_briefcase)
+        private fun bindLatestCard(b: ItemCandidateLatestJobBinding, job: CandidateJobItem) {
+            b.tvCandidateLatestJobTitle.text = job.title
+            b.tvCandidateLatestCompanyName.text = job.company
+            b.tvCandidateLatestMeta.text =
+                b.root.context.getString(R.string.candidate_job_meta, job.location, job.postedTime)
+            b.ivCandidateLatestCompanyLogo.setImageResource(R.drawable.ic_briefcase)
 
-            itemView.findViewById<ImageButton>(R.id.btn_candidate_latest_bookmark).apply {
+            b.btnCandidateLatestBookmark.apply {
                 renderBookmark(job.isSaved)
                 setOnClickListener { onBookmarkClick(job) }
             }
@@ -56,13 +63,13 @@ class CandidateJobAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CandidateJobViewHolder {
-        val layoutRes = if (isHorizontalCard) {
-            R.layout.item_candidate_recommended_job
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = if (isHorizontalCard) {
+            ItemCandidateRecommendedJobBinding.inflate(inflater, parent, false)
         } else {
-            R.layout.item_candidate_latest_job
+            ItemCandidateLatestJobBinding.inflate(inflater, parent, false)
         }
-        val view = LayoutInflater.from(parent.context).inflate(layoutRes, parent, false)
-        return CandidateJobViewHolder(view)
+        return CandidateJobViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: CandidateJobViewHolder, position: Int) {

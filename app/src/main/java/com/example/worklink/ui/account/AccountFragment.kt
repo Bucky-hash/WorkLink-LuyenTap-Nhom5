@@ -4,15 +4,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.worklink.R
 import com.example.worklink.appContainer
@@ -32,18 +27,17 @@ import com.example.worklink.ui.candidate.auth.LoginActivity
 import com.example.worklink.ui.candidate.auth.openMain
 import com.example.worklink.ui.candidate.cv.CreateCvActivity
 import com.example.worklink.ui.employer.company.CompanyProfileActivity
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.imageview.ShapeableImageView
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import java.io.File
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import android.view.ViewGroup
+import com.example.worklink.databinding.FragmentAccountBinding
+import com.example.worklink.databinding.ItemDetailRowBinding
+import com.example.worklink.databinding.DialogChangePasswordBinding
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 data class AccountState(
     val user: UserEntity? = null,
@@ -58,7 +52,7 @@ class AccountViewModel(
 ) : ViewModel() {
 
     // Hồ sơ công ty chỉ có với Nhà tuyển dụng; CV chỉ có với Ứng viên (vai trò khác nhận null).
-    val state: StateFlow<AccountState> = combine(
+    val state: LiveData<AccountState> = combine(
         flow { emit(authRepository.currentUser()) },
         cvRepository.observeMyLatest(),
         companyRepository.observeMine()
@@ -68,7 +62,7 @@ class AccountViewModel(
             cv = cv.takeIf { user?.role == UserRole.CANDIDATE },
             company = company.takeIf { user?.role == UserRole.EMPLOYER }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AccountState())
+    }.asLiveData()
 
     fun deleteCv(cvId: Long) {
         viewModelScope.launch { cvRepository.deleteMyCv(cvId) }
@@ -83,7 +77,10 @@ class AccountViewModel(
  * Tài khoản dùng chung cho cả ba vai trò (Figma "Ứng viên - Hồ sơ cá nhân"):
  * thông tin người dùng, CV của tôi (Ứng viên), Chỉnh sửa hồ sơ, Đổi mật khẩu, Đăng xuất.
  */
-class AccountFragment : BaseFragment(R.layout.fragment_account) {
+class AccountFragment : BaseFragment() {
+
+    private var _binding: FragmentAccountBinding? = null
+    private val binding get() = _binding!!
 
     private val viewModel by lazy {
         val c = requireContext().appContainer
@@ -93,34 +90,40 @@ class AccountFragment : BaseFragment(R.layout.fragment_account) {
         )[AccountViewModel::class.java]
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAccountBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<View>(R.id.btn_account_back).apply {
+        binding.btnAccountBack.apply {
             isVisible = arguments?.getBoolean(ARG_SHOW_BACK) == true
             setOnClickListener { requireActivity().finish() }
         }
-        view.findViewById<View>(R.id.btn_account_logout).setOnClickListener { confirmLogout() }
-        view.findViewById<View>(R.id.btn_account_change_password).setOnClickListener { showChangePassword() }
+        binding.btnAccountLogout.setOnClickListener { confirmLogout() }
+        binding.btnAccountChangePassword.setOnClickListener { showChangePassword() }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { render(view, it) }
-            }
-        }
+        viewModel.state.observe(viewLifecycleOwner) { render(it) }
     }
 
-    private fun render(root: View, state: AccountState) {
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
+    }
+
+    private fun render(state: AccountState) {
         val user = state.user ?: return
         val cv = state.cv?.cv
         val company = state.company
         val displayName = cv?.fullName?.takeIf { it.isNotBlank() } ?: company?.name?.takeIf { it.isNotBlank() } ?: user.name
 
-        root.findViewById<TextView>(R.id.tv_account_avatar).text = displayName.firstOrNull()?.uppercase() ?: "?"
-        root.findViewById<TextView>(R.id.tv_account_name).text = displayName
-        root.findViewById<TextView>(R.id.tv_account_email).text = user.email
-        root.findViewById<TextView>(R.id.tv_account_role).setText(user.role.labelRes())
-        bindAvatar(root, cv?.avatarPath)
+        binding.tvAccountAvatar.text = displayName.firstOrNull()?.uppercase() ?: "?"
+        binding.tvAccountName.text = displayName
+        binding.tvAccountEmail.text = user.email
+        binding.tvAccountRole.setText(user.role.labelRes())
+        bindAvatar(cv?.avatarPath)
 
         // Ba dòng chi tiết theo vai trò.
         val notUpdated = getString(R.string.common_not_updated)
@@ -137,19 +140,19 @@ class AccountFragment : BaseFragment(R.layout.fragment_account) {
             )
             UserRole.ADMIN -> emptyList()
         }
-        val details = root.findViewById<LinearLayout>(R.id.ll_account_details)
+        val details = binding.llAccountDetails
         details.removeAllViews()
         rows.forEach { (label, value) ->
-            val row = LayoutInflater.from(requireContext()).inflate(R.layout.item_detail_row, details, false)
-            row.findViewById<TextView>(R.id.tv_detail_label).setText(label)
-            row.findViewById<TextView>(R.id.tv_detail_value).text = value.ifBlank { notUpdated }
-            details.addView(row)
+            val row = ItemDetailRowBinding.inflate(layoutInflater, details, false)
+            row.tvDetailLabel.setText(label)
+            row.tvDetailValue.text = value.ifBlank { notUpdated }
+            details.addView(row.root)
         }
         details.isVisible = rows.isNotEmpty()
 
-        bindCvSection(root, user, state.cv)
+        bindCvSection(user, state.cv)
 
-        root.findViewById<View>(R.id.btn_account_edit_profile).apply {
+        binding.btnAccountEditProfile.apply {
             isVisible = user.role != UserRole.ADMIN
             setOnClickListener {
                 when (user.role) {
@@ -161,60 +164,61 @@ class AccountFragment : BaseFragment(R.layout.fragment_account) {
         }
     }
 
-    private fun bindAvatar(root: View, path: String?) {
-        val image = root.findViewById<ShapeableImageView>(R.id.iv_account_avatar)
+    private fun bindAvatar(path: String?) {
+        val image = binding.ivAccountAvatar
         val file = path?.takeIf { it.startsWith("/") }?.let(::File)?.takeIf { it.exists() }
         image.isVisible = file != null
         if (file != null) image.setImageURI(Uri.fromFile(file))
     }
 
-    private fun bindCvSection(root: View, user: UserEntity, cv: CvWithDetails?) {
-        val section = root.findViewById<View>(R.id.ll_account_cv_section)
+    private fun bindCvSection(user: UserEntity, cv: CvWithDetails?) {
+        val section = binding.llAccountCvSection
         section.isVisible = user.role == UserRole.CANDIDATE
         if (user.role != UserRole.CANDIDATE) return
 
-        root.findViewById<View>(R.id.ll_account_cv_item).isVisible = cv != null
-        root.findViewById<View>(R.id.tv_account_cv_empty).isVisible = cv == null
-        val button = root.findViewById<MaterialButton>(R.id.btn_account_cv)
+        binding.llAccountCvItem.isVisible = cv != null
+        binding.tvAccountCvEmpty.isVisible = cv == null
+        val button = binding.btnAccountCv
         button.setText(if (cv == null) R.string.account_cv_create else R.string.account_cv_edit)
         button.setOnClickListener { startActivity(CreateCvActivity.newIntent(requireContext())) }
         if (cv == null) return
 
         val title = cv.cv.title.ifBlank { cv.cv.fullName }
-        root.findViewById<TextView>(R.id.tv_account_cv_title).text = title
-        root.findViewById<TextView>(R.id.tv_account_cv_meta).text = getString(
+        binding.tvAccountCvTitle.text = title
+        binding.tvAccountCvMeta.text = getString(
             R.string.account_cv_meta,
             cv.cv.targetPosition.ifBlank { getString(R.string.common_not_updated) },
             getString(if (cv.cv.allowEmployerView) R.string.account_cv_public else R.string.account_cv_draft)
         )
-        root.findViewById<View>(R.id.tv_account_cv_delete).setOnClickListener {
+        binding.tvAccountCvDelete.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.account_cv_delete_title)
                 .setMessage(getString(R.string.account_cv_delete_message, title))
                 .setNegativeButton(R.string.common_cancel, null)
                 .setPositiveButton(R.string.common_delete) { _, _ ->
                     viewModel.deleteCv(cv.cv.id)
-                    toast(R.string.account_cv_deleted)
+                    snack(R.string.account_cv_deleted)
                 }
                 .show()
         }
     }
 
     private fun showChangePassword() {
-        val content = layoutInflater.inflate(R.layout.dialog_change_password, null)
-        val currentLayout = content.findViewById<TextInputLayout>(R.id.til_password_current)
-        val newLayout = content.findViewById<TextInputLayout>(R.id.til_password_new)
-        val confirmLayout = content.findViewById<TextInputLayout>(R.id.til_password_confirm)
-        val current = content.findViewById<TextInputEditText>(R.id.et_password_current)
-        val newPassword = content.findViewById<TextInputEditText>(R.id.et_password_new)
-        val confirm = content.findViewById<TextInputEditText>(R.id.et_password_confirm)
+        // ViewBinding cho layout của hộp thoại (không có parent nên chỉ truyền layoutInflater).
+        val dialogBinding = DialogChangePasswordBinding.inflate(layoutInflater)
+        val currentLayout = dialogBinding.tilPasswordCurrent
+        val newLayout = dialogBinding.tilPasswordNew
+        val confirmLayout = dialogBinding.tilPasswordConfirm
+        val current = dialogBinding.etPasswordCurrent
+        val newPassword = dialogBinding.etPasswordNew
+        val confirm = dialogBinding.etPasswordConfirm
         listOf(current to currentLayout, newPassword to newLayout, confirm to confirmLayout).forEach { (edit, layout) ->
             edit.doAfterTextChanged { layout.error = null }
         }
 
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.account_change_password)
-            .setView(content)
+            .setView(dialogBinding.root)
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.common_save, null)
             .create()
@@ -233,7 +237,7 @@ class AccountFragment : BaseFragment(R.layout.fragment_account) {
                     when (result) {
                         is AuthResult.Success -> {
                             dialog.dismiss()
-                            if (isAdded) toast(R.string.account_password_changed)
+                            snack(R.string.account_password_changed)
                         }
                         is AuthResult.Failure -> currentLayout.error = getString(result.messageRes)
                     }

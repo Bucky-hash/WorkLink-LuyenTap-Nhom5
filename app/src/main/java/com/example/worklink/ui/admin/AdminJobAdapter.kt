@@ -4,8 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -16,6 +14,7 @@ import com.example.worklink.data.model.JobStatus
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.worklink.databinding.ItemAdminJobBinding
 
 /** Danh sách tin chờ duyệt. Một adapter duy nhất cho cả vòng đời màn hình; lọc xong chỉ cần submitList. */
 class AdminJobAdapter(
@@ -24,51 +23,41 @@ class AdminJobAdapter(
     private val onReject: (AdminJob) -> Unit
 ) : ListAdapter<AdminJob, AdminJobAdapter.JobViewHolder>(DIFF) {
 
-    class JobViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val title: TextView = itemView.findViewById(R.id.tv_admin_job_title)
-        val company: TextView = itemView.findViewById(R.id.tv_admin_job_company)
-        val date: TextView = itemView.findViewById(R.id.tv_admin_job_date)
-        val location: TextView = itemView.findViewById(R.id.tv_admin_job_location)
-        val salary: TextView = itemView.findViewById(R.id.tv_admin_job_salary)
-        val jobType: TextView = itemView.findViewById(R.id.tv_admin_job_type)
-        val status: TextView = itemView.findViewById(R.id.tv_admin_job_status)
-        val btnDetail: Button = itemView.findViewById(R.id.btn_admin_job_detail)
-        val btnApprove: Button = itemView.findViewById(R.id.btn_admin_job_approve)
-        val btnReject: Button = itemView.findViewById(R.id.btn_admin_job_reject)
-    }
+    /** ViewHolder giữ ViewBinding của dòng (Lecture 8). */
+    class JobViewHolder(val binding: ItemAdminJobBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): JobViewHolder =
-        JobViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_admin_job, parent, false))
+        JobViewHolder(ItemAdminJobBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: JobViewHolder, position: Int) {
         val job = getItem(position)
-        val context = holder.itemView.context
+        val context = holder.binding.root.context
 
-        holder.title.text = job.title
-        holder.company.text = context.getString(
+        holder.binding.tvAdminJobTitle.text = job.title
+        holder.binding.tvAdminJobCompany.text = context.getString(
             R.string.admin_labeled_value, context.getString(R.string.admin_job_company), job.company
         )
-        holder.date.text = context.getString(R.string.admin_job_posted_date, DATE_FORMAT.format(Date(job.postedAt)))
-        holder.location.text = context.getString(
+        holder.binding.tvAdminJobDate.text = context.getString(R.string.admin_job_posted_date, DATE_FORMAT.format(Date(job.postedAt)))
+        holder.binding.tvAdminJobLocation.text = context.getString(
             R.string.admin_labeled_value, context.getString(R.string.admin_job_location), job.location
         )
-        holder.salary.text = context.getString(
+        holder.binding.tvAdminJobSalary.text = context.getString(
             R.string.admin_labeled_value, context.getString(R.string.admin_job_salary), salaryText(context, job)
         )
-        holder.jobType.text = context.getString(R.string.admin_job_type_value, job.jobType)
+        holder.binding.tvAdminJobType.text = context.getString(R.string.admin_job_type_value, job.jobType)
 
-        holder.status.setText(job.status.labelRes())
-        holder.status.setBackgroundResource(job.status.badgeBackground())
-        holder.status.setTextColor(ContextCompat.getColor(context, job.status.badgeTextColor()))
+        holder.binding.tvAdminJobStatus.setText(job.status.labelRes())
+        holder.binding.tvAdminJobStatus.setBackgroundResource(job.status.badgeBackground())
+        holder.binding.tvAdminJobStatus.setTextColor(ContextCompat.getColor(context, job.status.badgeTextColor()))
 
         // Chỉ tin đang chờ duyệt mới có nút Duyệt / Từ chối.
         val isPending = job.status == JobStatus.PENDING
-        holder.btnApprove.visibility = if (isPending) View.VISIBLE else View.GONE
-        holder.btnReject.visibility = if (isPending) View.VISIBLE else View.GONE
+        holder.binding.btnAdminJobApprove.visibility = if (isPending) View.VISIBLE else View.GONE
+        holder.binding.btnAdminJobReject.visibility = if (isPending) View.VISIBLE else View.GONE
 
-        holder.btnDetail.setOnClickListener { onDetail(job) }
-        holder.btnApprove.setOnClickListener { onApprove(job) }
-        holder.btnReject.setOnClickListener { onReject(job) }
+        holder.binding.btnAdminJobDetail.setOnClickListener { onDetail(job) }
+        holder.binding.btnAdminJobApprove.setOnClickListener { onApprove(job) }
+        holder.binding.btnAdminJobReject.setOnClickListener { onReject(job) }
     }
 
     private fun salaryText(context: Context, job: AdminJob): String {

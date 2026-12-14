@@ -8,7 +8,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,31 +38,37 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.imageview.ShapeableImageView
+import com.example.worklink.databinding.ActivityCreateCvBinding
+import com.example.worklink.databinding.ItemCvEducationBinding
+import com.example.worklink.databinding.ItemCvExperienceBinding
+import com.example.worklink.databinding.ItemCvSkillChipBinding
 
 /** Ứng viên - Tạo CV (Figma "Ứng viên - Tạo CV"). Màn riêng, không nằm trong tab. */
 class CreateCvActivity : BaseActivity() {
 
+    private lateinit var binding: ActivityCreateCvBinding
+
     private val repository: CvRepository by lazy { appContainer.cvRepository }
 
-    private lateinit var scroll: ScrollView
-    private lateinit var avatar: ShapeableImageView
-    private lateinit var avatarInitials: TextView
+    private val scroll: ScrollView get() = binding.cvScroll
+    private val avatar: ShapeableImageView get() = binding.cvAvatar
+    private val avatarInitials: TextView get() = binding.cvAvatarInitials
 
-    private lateinit var cvName: CvField
-    private lateinit var fullName: CvField
-    private lateinit var birth: CvField
-    private lateinit var gender: CvField
-    private lateinit var email: CvField
-    private lateinit var phone: CvField
-    private lateinit var address: CvField
-    private lateinit var website: CvField
-    private lateinit var position: CvField
-    private lateinit var objective: CvField
-    private lateinit var skillInput: CvField
-    private lateinit var skillGroup: ChipGroup
+    private val cvName: CvField get() = binding.cvName
+    private val fullName: CvField get() = binding.cvFullName
+    private val birth: CvField get() = binding.cvBirth
+    private val gender: CvField get() = binding.cvGender
+    private val email: CvField get() = binding.cvEmail
+    private val phone: CvField get() = binding.cvPhone
+    private val address: CvField get() = binding.cvAddress
+    private val website: CvField get() = binding.cvWebsite
+    private val position: CvField get() = binding.cvPosition
+    private val objective: CvField get() = binding.cvObjective
+    private val skillInput: CvField get() = binding.cvSkillInput
+    private val skillGroup: ChipGroup get() = binding.cvSkillGroup
 
-    private lateinit var educationContainer: LinearLayout
-    private lateinit var experienceContainer: LinearLayout
+    private val educationContainer: LinearLayout get() = binding.cvEducationContainer
+    private val experienceContainer: LinearLayout get() = binding.cvExperienceContainer
 
     private val educationEntries = mutableListOf<EducationEntry>()
     private val experienceEntries = mutableListOf<ExperienceEntry>()
@@ -83,52 +88,31 @@ class CreateCvActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_create_cv)
+        binding = ActivityCreateCvBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        bindViews()
         bindActions()
         lifecycleScope.launch { bindDraft(repository.initialDraft()) }
     }
 
     // ---------------------------------------------------------------- khởi tạo
 
-    private fun bindViews() {
-        scroll = findViewById(R.id.cv_scroll)
-        avatar = findViewById(R.id.cv_avatar)
-        avatarInitials = findViewById(R.id.cv_avatar_initials)
-
-        cvName = findViewById(R.id.cv_name)
-        fullName = findViewById(R.id.cv_full_name)
-        birth = findViewById(R.id.cv_birth)
-        gender = findViewById(R.id.cv_gender)
-        email = findViewById(R.id.cv_email)
-        phone = findViewById(R.id.cv_phone)
-        address = findViewById(R.id.cv_address)
-        website = findViewById(R.id.cv_website)
-        position = findViewById(R.id.cv_position)
-        objective = findViewById(R.id.cv_objective)
-        skillInput = findViewById(R.id.cv_skill_input)
-        skillGroup = findViewById(R.id.cv_skill_group)
-        educationContainer = findViewById(R.id.cv_education_container)
-        experienceContainer = findViewById(R.id.cv_experience_container)
-    }
-
     private fun bindActions() {
-        findViewById<View>(R.id.btn_cv_back).setOnClickListener { finish() }
-        findViewById<View>(R.id.tv_cv_save_draft_top).setOnClickListener { saveDraft() }
-        findViewById<View>(R.id.btn_cv_save_draft).setOnClickListener { saveDraft() }
-        findViewById<View>(R.id.btn_cv_save).setOnClickListener { saveCv() }
+        binding.btnCvBack.setOnClickListener { finish() }
+        binding.tvCvSaveDraftTop.setOnClickListener { saveDraft() }
+        binding.btnCvSaveDraft.setOnClickListener { saveDraft() }
+        binding.btnCvSave.setOnClickListener { saveCv() }
         // Chưa có màn xem trước / mục bổ sung trong Figma.
-        findViewById<View>(R.id.btn_cv_preview).setOnClickListener { toast(R.string.auth_feature_wip) }
-        findViewById<View>(R.id.btn_add_section).setOnClickListener { toast(R.string.auth_feature_wip) }
+        binding.btnCvPreview.setOnClickListener { toast(R.string.auth_feature_wip) }
+        binding.btnAddSection.setOnClickListener { toast(R.string.auth_feature_wip) }
 
-        findViewById<ChatFab>(R.id.cv_chat_fab).apply {
+        binding.cvChatFab.apply {
             setUnreadCount(3) // số giả theo Figma
             setOnClickListener { toast(R.string.auth_feature_wip) }
         }
 
-        findViewById<View>(R.id.cv_change_photo).setOnClickListener { pickImage.launch("image/*") }
-        findViewById<View>(R.id.btn_cv_upload).setOnClickListener {
+        binding.cvChangePhoto.setOnClickListener { pickImage.launch("image/*") }
+        binding.btnCvUpload.setOnClickListener {
             pickCvFile.launch(CvFileReader.SUPPORTED_MIME_TYPES)
         }
         fullName.editText.doAfterTextChanged { updateInitials() }
@@ -136,12 +120,12 @@ class CreateCvActivity : BaseActivity() {
         birth.onActionClick = { pickDate(birth, CvDates.FULL_DATE, R.string.cv_pick_birth) }
         gender.onActionClick = { pickOption(gender, R.array.cv_gender_options) }
 
-        findViewById<View>(R.id.btn_add_education).setOnClickListener {
-            val root = addEducation(CvEducation()).root
+        binding.btnAddEducation.setOnClickListener {
+            val root = addEducation(CvEducation()).binding.root
             root.post { scrollTo(root) }
         }
-        findViewById<View>(R.id.btn_add_experience).setOnClickListener {
-            val root = addExperience(CvExperience()).root
+        binding.btnAddExperience.setOnClickListener {
+            val root = addExperience(CvExperience()).binding.root
             root.post { scrollTo(root) }
         }
 
@@ -211,8 +195,8 @@ class CreateCvActivity : BaseActivity() {
         val draft = collectDraft()
         lifecycleScope.launch {
             when (val result = repository.saveDraft(draft)) {
-                is CvResult.Success -> toast(R.string.cv_saved_draft)
-                is CvResult.Failure -> toast(result.messageRes)
+                is CvResult.Success -> snack(R.string.cv_saved_draft)
+                is CvResult.Failure -> snack(result.messageRes)
             }
         }
     }
@@ -238,7 +222,7 @@ class CreateCvActivity : BaseActivity() {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     )
                 }
-                is CvResult.Failure -> toast(result.messageRes)
+                is CvResult.Failure -> snack(result.messageRes)
             }
         }
     }
@@ -379,8 +363,8 @@ class CreateCvActivity : BaseActivity() {
     }
 
     private fun fillFromCv(uri: Uri) {
-        val progress = findViewById<ProgressBar>(R.id.pb_cv_upload)
-        val button = findViewById<View>(R.id.btn_cv_upload)
+        val progress = binding.pbCvUpload
+        val button = binding.btnCvUpload
         progress.visibility = View.VISIBLE
         button.isEnabled = false
         lifecycleScope.launch {
@@ -392,12 +376,12 @@ class CreateCvActivity : BaseActivity() {
                     val parsed = withContext(Dispatchers.Default) { CvTextParser.parse(result.text) }
                     // Giữ ảnh đại diện và tên CV đang có nếu CV không cho thông tin đó.
                     bindDraft(parsed.copy(avatarUri = avatarUri, title = parsed.title.ifEmpty { cvName.text }))
-                    toast(R.string.cv_upload_done)
+                    snack(R.string.cv_upload_done)
                     scroll.smoothScrollTo(0, 0)
                 }
-                CvFileReader.Result.Scanned -> toast(R.string.cv_upload_scanned)
-                CvFileReader.Result.Unsupported -> toast(R.string.cv_upload_unsupported)
-                CvFileReader.Result.Failed -> toast(R.string.cv_upload_failed)
+                CvFileReader.Result.Scanned -> snack(R.string.cv_upload_scanned)
+                CvFileReader.Result.Unsupported -> snack(R.string.cv_upload_unsupported)
+                CvFileReader.Result.Failed -> snack(R.string.cv_upload_failed)
             }
         }
     }
@@ -438,23 +422,23 @@ class CreateCvActivity : BaseActivity() {
     // ---------------------------------------------------------------- học vấn / kinh nghiệm
 
     private fun addEducation(data: CvEducation): EducationEntry {
-        val root = layoutInflater.inflate(R.layout.item_cv_education, educationContainer, false)
+        val item = ItemCvEducationBinding.inflate(layoutInflater, educationContainer, false)
         // Các khối dùng chung id con, không để hệ thống lưu / khôi phục theo id.
-        root.isSaveFromParentEnabled = false
-        val entry = EducationEntry(root)
+        item.root.isSaveFromParentEnabled = false
+        val entry = EducationEntry(item)
         entry.degree.onActionClick = { pickOption(entry.degree, R.array.cv_degree_options) }
         entry.start.onActionClick = { pickDate(entry.start, CvDates.MONTH_YEAR, R.string.cv_pick_month) }
         entry.end.onActionClick = { pickDate(entry.end, CvDates.MONTH_YEAR, R.string.cv_pick_month) }
         entry.write(data)
-        educationContainer.addView(root)
+        educationContainer.addView(item.root)
         educationEntries += entry
         return entry
     }
 
     private fun addExperience(data: CvExperience): ExperienceEntry {
-        val root = layoutInflater.inflate(R.layout.item_cv_experience, experienceContainer, false)
-        root.isSaveFromParentEnabled = false
-        val entry = ExperienceEntry(root)
+        val item = ItemCvExperienceBinding.inflate(layoutInflater, experienceContainer, false)
+        item.root.isSaveFromParentEnabled = false
+        val entry = ExperienceEntry(item)
         entry.start.onActionClick = { pickDate(entry.start, CvDates.MONTH_YEAR, R.string.cv_pick_month) }
         entry.end.onActionClick = { pickDate(entry.end, CvDates.MONTH_YEAR, R.string.cv_pick_month) }
         entry.current.setOnCheckedChangeListener { _, checked ->
@@ -467,18 +451,19 @@ class CreateCvActivity : BaseActivity() {
             }
         }
         entry.write(data)
-        experienceContainer.addView(root)
+        experienceContainer.addView(item.root)
         experienceEntries += entry
         return entry
     }
 
-    private class EducationEntry(val root: View) {
-        val school: CvField = root.findViewById(R.id.edu_school)
-        val major: CvField = root.findViewById(R.id.edu_major)
-        val degree: CvField = root.findViewById(R.id.edu_degree)
-        val start: CvField = root.findViewById(R.id.edu_start)
-        val end: CvField = root.findViewById(R.id.edu_end)
-        val description: CvField = root.findViewById(R.id.edu_desc)
+    /** Một khối Học vấn, giữ ViewBinding của item_cv_education. */
+    private class EducationEntry(val binding: ItemCvEducationBinding) {
+        val school: CvField get() = binding.eduSchool
+        val major: CvField get() = binding.eduMajor
+        val degree: CvField get() = binding.eduDegree
+        val start: CvField get() = binding.eduStart
+        val end: CvField get() = binding.eduEnd
+        val description: CvField get() = binding.eduDesc
 
         fun write(data: CvEducation) {
             school.text = data.school
@@ -499,13 +484,14 @@ class CreateCvActivity : BaseActivity() {
         )
     }
 
-    private class ExperienceEntry(val root: View) {
-        val company: CvField = root.findViewById(R.id.exp_company)
-        val position: CvField = root.findViewById(R.id.exp_position)
-        val start: CvField = root.findViewById(R.id.exp_start)
-        val end: CvField = root.findViewById(R.id.exp_end)
-        val current: CheckBox = root.findViewById(R.id.exp_current)
-        val description: CvField = root.findViewById(R.id.exp_desc)
+    /** Một khối Kinh nghiệm, giữ ViewBinding của item_cv_experience. */
+    private class ExperienceEntry(val binding: ItemCvExperienceBinding) {
+        val company: CvField get() = binding.expCompany
+        val position: CvField get() = binding.expPosition
+        val start: CvField get() = binding.expStart
+        val end: CvField get() = binding.expEnd
+        val current: CheckBox get() = binding.expCurrent
+        val description: CvField get() = binding.expDesc
 
         fun write(data: CvExperience) {
             company.text = data.company
@@ -539,7 +525,7 @@ class CreateCvActivity : BaseActivity() {
     }
 
     private fun addSkillChip(skill: String) {
-        val chip = layoutInflater.inflate(R.layout.item_cv_skill_chip, skillGroup, false) as Chip
+        val chip = ItemCvSkillChipBinding.inflate(layoutInflater, skillGroup, false).root
         chip.text = skill
         chip.closeIconContentDescription = getString(R.string.cd_remove_skill, skill)
         chip.setOnCloseIconClickListener { skillGroup.removeView(chip) }

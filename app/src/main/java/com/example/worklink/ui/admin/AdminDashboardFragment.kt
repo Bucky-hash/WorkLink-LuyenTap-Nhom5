@@ -3,20 +3,21 @@ package com.example.worklink.ui.admin
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.example.worklink.R
 import com.example.worklink.appContainer
 import com.example.worklink.core.base.BaseFragment
 import com.example.worklink.core.ext.simpleViewModelFactory
-import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.example.worklink.databinding.FragmentAdminDashboardBinding
 
 /** Tab Tổng quan của Quản trị: bốn số liệu đếm từ Room, tự cập nhật khi dữ liệu đổi. */
-class AdminDashboardFragment : BaseFragment(R.layout.fragment_admin_dashboard) {
+class AdminDashboardFragment : BaseFragment() {
+
+    private var _binding: FragmentAdminDashboardBinding? = null
+    private val binding get() = _binding!!
 
     private val numberFormat = NumberFormat.getInstance(Locale("vi", "VN"))
 
@@ -25,21 +26,29 @@ class AdminDashboardFragment : BaseFragment(R.layout.fragment_admin_dashboard) {
         ViewModelProvider(this, simpleViewModelFactory { AdminDashboardViewModel(repo) })[AdminDashboardViewModel::class.java]
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAdminDashboardBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.stats.collect { s ->
-                    setStat(view, R.id.tv_admin_stat_total_users, s.totalUsers)
-                    setStat(view, R.id.tv_admin_stat_total_jobs, s.totalJobs)
-                    setStat(view, R.id.tv_admin_stat_recruiters, s.recruiters)
-                    setStat(view, R.id.tv_admin_stat_active_jobs, s.activeJobs)
-                }
+        viewModel.stats.observe(viewLifecycleOwner) { s ->
+            with(binding) {
+                setStat(tvAdminStatTotalUsers, s.totalUsers)
+                setStat(tvAdminStatTotalJobs, s.totalJobs)
+                setStat(tvAdminStatRecruiters, s.recruiters)
+                setStat(tvAdminStatActiveJobs, s.activeJobs)
             }
         }
     }
 
-    private fun setStat(root: View, viewId: Int, value: Int) {
-        root.findViewById<TextView>(viewId).text = numberFormat.format(value)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
+    }
+
+    private fun setStat(target: TextView, value: Int) {
+        target.text = numberFormat.format(value)
     }
 }

@@ -2,15 +2,10 @@ package com.example.worklink.ui.admin
 
 import android.os.Bundle
 import android.view.View
-import android.widget.EditText
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.worklink.R
 import com.example.worklink.appContainer
 import com.example.worklink.core.base.BaseFragment
@@ -19,47 +14,57 @@ import com.example.worklink.data.model.AdminUser
 import com.example.worklink.data.model.UserRole
 import com.example.worklink.data.model.UserStatus
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.launch
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import com.example.worklink.databinding.FragmentAdminUserManagementBinding
 
 /** Tab Người dùng của Quản trị: tìm theo tên / email, lọc theo vai trò, bấm một dòng để Khóa / Mở khóa. */
-class UserManagementFragment : BaseFragment(R.layout.fragment_admin_user_management) {
+class UserManagementFragment : BaseFragment() {
+
+    private var _binding: FragmentAdminUserManagementBinding? = null
+    private val binding get() = _binding!!
 
     private val viewModel by lazy {
         val repo = requireContext().appContainer.adminRepository
         ViewModelProvider(this, simpleViewModelFactory { AdminUsersViewModel(repo) })[AdminUsersViewModel::class.java]
     }
 
-    /** Chip lọc: khóa null = "Tất cả". */
-    private val chips = LinkedHashMap<UserRole?, TextView>()
+    /** Chip lọc: khóa null = "Tất cả". Lấy từ binding, không giữ View trong field của Fragment. */
+    private val chips: Map<UserRole?, TextView>
+        get() = linkedMapOf(
+            null to binding.tvAdminFilterAll,
+            UserRole.CANDIDATE to binding.tvAdminFilterCandidate,
+            UserRole.EMPLOYER to binding.tvAdminFilterRecruiter
+        )
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentAdminUserManagementBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        chips.clear()
-        chips[null] = view.findViewById(R.id.tv_admin_filter_all)
-        chips[UserRole.CANDIDATE] = view.findViewById(R.id.tv_admin_filter_candidate)
-        chips[UserRole.EMPLOYER] = view.findViewById(R.id.tv_admin_filter_recruiter)
         chips.forEach { (role, chip) -> chip.setOnClickListener { viewModel.setRole(role) } }
 
         val adapter = AdminUserAdapter(onClick = ::confirmToggleLock)
-        view.findViewById<RecyclerView>(R.id.rv_admin_users).apply {
+        binding.rvAdminUsers.apply {
             layoutManager = LinearLayoutManager(requireContext())
             this.adapter = adapter
         }
 
-        view.findViewById<EditText>(R.id.edt_admin_users_search)
+        binding.edtAdminUsersSearch
             .doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.users.collect { adapter.submitList(it) } }
-                launch {
-                    viewModel.role.collect { selected ->
-                        chips.forEach { (role, chip) -> chip.isSelected = role == selected }
-                    }
-                }
-            }
+        viewModel.users.observe(viewLifecycleOwner) { adapter.submitList(it) }
+        viewModel.role.observe(viewLifecycleOwner) { selected ->
+            chips.forEach { (role, chip) -> chip.isSelected = role == selected }
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
     }
 
     private fun confirmToggleLock(user: AdminUser) {
@@ -75,7 +80,13 @@ class UserManagementFragment : BaseFragment(R.layout.fragment_admin_user_managem
             .setNegativeButton(R.string.admin_action_cancel, null)
             .setPositiveButton(if (locking) R.string.admin_user_lock else R.string.admin_user_unlock) { _, _ ->
                 viewModel.toggleLock(user)
-                toast(if (locking) R.string.admin_user_locked_toast else R.string.admin_user_unlocked_toast)
+                // Snackbar có nút HOÀN TÁC (Lecture 5): đảo lại trạng thái vừa đổi.
+                snack(
+                    if (locking) R.string.admin_user_locked_toast else R.string.admin_user_unlocked_toast,
+                    R.string.common_undo
+                ) {
+                    viewModel.toggleLock(user.copy(status = if (locking) UserStatus.LOCKED else UserStatus.ACTIVE))
+                }
             }
             .show()
     }
