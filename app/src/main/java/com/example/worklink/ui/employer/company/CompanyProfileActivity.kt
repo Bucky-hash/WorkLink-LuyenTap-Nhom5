@@ -3,33 +3,27 @@ package com.example.worklink.ui.employer.company
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.worklink.R
 import com.example.worklink.appContainer
 import com.example.worklink.core.base.BaseActivity
 import com.example.worklink.core.ext.simpleViewModelFactory
-import com.example.worklink.core.ext.toast
 import com.example.worklink.data.model.CompanyProfile
 import com.example.worklink.data.repository.CompanyRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.example.worklink.databinding.ActivityCompanyProfileBinding
+import com.example.worklink.databinding.ItemDetailRowBinding
+import com.example.worklink.databinding.DialogCompanyEditBinding
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 class CompanyProfileViewModel(private val repository: CompanyRepository) : ViewModel() {
-    val profile: StateFlow<CompanyProfile?> = repository.observeMine()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val profile: LiveData<CompanyProfile> = repository.observeMine()
+        .asLiveData()
 
     fun save(profile: CompanyProfile) {
         viewModelScope.launch { repository.saveMine(profile) }
@@ -39,6 +33,8 @@ class CompanyProfileViewModel(private val repository: CompanyRepository) : ViewM
 /** Hồ sơ công ty (Figma "Nhà tuyển dụng - Hồ sơ công ty"): bảng companies, sửa qua hộp thoại. */
 class CompanyProfileActivity : BaseActivity() {
 
+    private lateinit var binding: ActivityCompanyProfileBinding
+
     private val viewModel by lazy {
         val repo = appContainer.companyRepository
         ViewModelProvider(this, simpleViewModelFactory { CompanyProfileViewModel(repo) })[CompanyProfileViewModel::class.java]
@@ -46,27 +42,25 @@ class CompanyProfileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_company_profile)
-        findViewById<View>(R.id.btn_company_back).setOnClickListener { finish() }
-        findViewById<View>(R.id.btn_company_edit).setOnClickListener { viewModel.profile.value?.let(::showEdit) }
+        binding = ActivityCompanyProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.btnCompanyBack.setOnClickListener { finish() }
+        binding.btnCompanyEdit.setOnClickListener { viewModel.profile.value?.let(::showEdit) }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.profile.collect { it?.let(::render) }
-            }
-        }
+        // Activity là LifecycleOwner: observe(this) tự dừng khi màn hình STOPPED (Lecture 8).
+        viewModel.profile.observe(this) { render(it) }
     }
 
     private fun render(p: CompanyProfile) {
         val notUpdated = getString(R.string.common_not_updated)
-        findViewById<TextView>(R.id.tv_company_initials).text =
+        binding.tvCompanyInitials.text =
             p.name.split(' ').filter { it.isNotBlank() }.take(3).joinToString("") { it.first().uppercase() }
-        findViewById<TextView>(R.id.tv_company_name).text = p.name.ifBlank { notUpdated }
-        findViewById<TextView>(R.id.tv_company_industry).text = p.industry.ifBlank { notUpdated }
-        findViewById<TextView>(R.id.tv_company_size).text = p.size.ifBlank { notUpdated }
-        findViewById<TextView>(R.id.tv_company_description).text = p.description.ifBlank { notUpdated }
+        binding.tvCompanyName.text = p.name.ifBlank { notUpdated }
+        binding.tvCompanyIndustry.text = p.industry.ifBlank { notUpdated }
+        binding.tvCompanySize.text = p.size.ifBlank { notUpdated }
+        binding.tvCompanyDescription.text = p.description.ifBlank { notUpdated }
 
-        val contact = findViewById<LinearLayout>(R.id.ll_company_contact)
+        val contact = binding.llCompanyContact
         contact.removeAllViews()
         listOf(
             R.string.company_label_address to p.address,
@@ -75,29 +69,29 @@ class CompanyProfileActivity : BaseActivity() {
             R.string.company_label_phone to p.phone,
             R.string.company_label_website to p.website
         ).forEach { (label, value) ->
-            val row = LayoutInflater.from(this).inflate(R.layout.item_detail_row, contact, false)
-            row.findViewById<TextView>(R.id.tv_detail_label).setText(label)
-            row.findViewById<TextView>(R.id.tv_detail_value).text = value.ifBlank { notUpdated }
-            contact.addView(row)
+            val row = ItemDetailRowBinding.inflate(layoutInflater, contact, false)
+            row.tvDetailLabel.setText(label)
+            row.tvDetailValue.text = value.ifBlank { notUpdated }
+            contact.addView(row.root)
         }
     }
 
     private fun showEdit(p: CompanyProfile) {
-        val content = layoutInflater.inflate(R.layout.dialog_company_edit, null)
-        fun field(id: Int, value: String) = content.findViewById<TextInputEditText>(id).apply { setText(value) }
-        val name = field(R.id.et_company_name, p.name)
-        val industry = field(R.id.et_company_industry, p.industry)
-        val size = field(R.id.et_company_size, p.size)
-        val description = field(R.id.et_company_description, p.description)
-        val address = field(R.id.et_company_address, p.address)
-        val contactName = field(R.id.et_company_contact, p.contactName)
-        val email = field(R.id.et_company_email, p.email)
-        val phone = field(R.id.et_company_phone, p.phone)
-        val website = field(R.id.et_company_website, p.website)
+        val dialogBinding = DialogCompanyEditBinding.inflate(layoutInflater)
+        fun field(input: TextInputEditText, value: String) = input.apply { setText(value) }
+        val name = field(dialogBinding.etCompanyName, p.name)
+        val industry = field(dialogBinding.etCompanyIndustry, p.industry)
+        val size = field(dialogBinding.etCompanySize, p.size)
+        val description = field(dialogBinding.etCompanyDescription, p.description)
+        val address = field(dialogBinding.etCompanyAddress, p.address)
+        val contactName = field(dialogBinding.etCompanyContact, p.contactName)
+        val email = field(dialogBinding.etCompanyEmail, p.email)
+        val phone = field(dialogBinding.etCompanyPhone, p.phone)
+        val website = field(dialogBinding.etCompanyWebsite, p.website)
 
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.company_edit)
-            .setView(content)
+            .setView(dialogBinding.root)
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.common_save, null)
             .create()
@@ -115,7 +109,7 @@ class CompanyProfileActivity : BaseActivity() {
                         email = email.value(), phone = phone.value(), website = website.value()
                     )
                 )
-                toast(R.string.company_saved)
+                snack(R.string.company_saved)
                 dialog.dismiss()
             }
         }

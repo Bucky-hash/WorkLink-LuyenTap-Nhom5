@@ -4,14 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -33,11 +29,11 @@ import com.example.worklink.ui.common.formatDateTime
 import com.example.worklink.ui.employer.home.badgeBackground
 import com.example.worklink.ui.employer.home.badgeTextColor
 import com.example.worklink.ui.employer.home.labelRes
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import com.example.worklink.databinding.FragmentCandidateListBinding
+import com.example.worklink.databinding.ItemCandidateApplicationBinding
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 /** Một dòng ở tab Ứng tuyển: hồ sơ + lịch phỏng vấn sắp tới (nếu có). */
 data class AppliedItem(val application: ApplicationWithJob, val nextInterview: InterviewRow?)
@@ -46,7 +42,7 @@ class CandidateAppliedViewModel(
     applicationRepository: ApplicationRepository,
     interviewRepository: InterviewRepository
 ) : ViewModel() {
-    val items: StateFlow<List<AppliedItem>?> = combine(
+    val items: LiveData<List<AppliedItem>> = combine(
         applicationRepository.observeMine(),
         interviewRepository.observeCandidateSchedule()
     ) { applications, interviews ->
@@ -59,11 +55,14 @@ class CandidateAppliedViewModel(
                 }.minByOrNull { it.startAt }
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.asLiveData()
 }
 
 /** Tab "Ứng tuyển" của Ứng viên: các hồ sơ đã gửi, trạng thái do nhà tuyển dụng cập nhật, lịch phỏng vấn. */
-class CandidateAppliedFragment : BaseFragment(R.layout.fragment_candidate_list) {
+class CandidateAppliedFragment : BaseFragment() {
+
+    private var _binding: FragmentCandidateListBinding? = null
+    private val binding get() = _binding!!
 
     private val viewModel by lazy {
         val c = requireContext().appContainer
@@ -73,76 +72,76 @@ class CandidateAppliedFragment : BaseFragment(R.layout.fragment_candidate_list) 
         )[CandidateAppliedViewModel::class.java]
     }
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentCandidateListBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.findViewById<TextView>(R.id.tv_list_title).setText(R.string.candidate_applied_title)
-        val subtitle = view.findViewById<TextView>(R.id.tv_list_subtitle)
-        val empty = view.findViewById<TextView>(R.id.tv_list_empty).apply { setText(R.string.candidate_applied_empty) }
+        binding.tvListTitle.setText(R.string.candidate_applied_title)
+        val subtitle = binding.tvListSubtitle
+        val empty = binding.tvListEmpty.apply { setText(R.string.candidate_applied_empty) }
 
         val adapter = AppliedAdapter { item ->
-            startActivity(CandidateJobDetailActivity.newIntent(requireContext(), item.application.job.id))
+            openJobDetail(item.application.job.id)
         }
-        view.findViewById<RecyclerView>(R.id.rv_list).apply {
+        binding.rvList.apply {
             layoutManager = LinearLayoutManager(requireContext())
             this.adapter = adapter
         }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.items.collect { items ->
-                    if (items == null) return@collect
-                    adapter.submitList(items)
-                    subtitle.text = getString(R.string.candidate_applied_count, items.size)
-                    empty.isVisible = items.isEmpty()
-                }
-            }
+        viewModel.items.observe(viewLifecycleOwner) { items ->
+            adapter.submitList(items)
+            subtitle.text = getString(R.string.candidate_applied_count, items.size)
+            empty.isVisible = items.isEmpty()
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
     }
 
     private class AppliedAdapter(
         private val onClick: (AppliedItem) -> Unit
     ) : ListAdapter<AppliedItem, AppliedAdapter.Holder>(DIFF) {
 
-        class Holder(view: View) : RecyclerView.ViewHolder(view) {
-            val title: TextView = view.findViewById(R.id.tv_application_job_title)
-            val status: TextView = view.findViewById(R.id.tv_application_status)
-            val company: TextView = view.findViewById(R.id.tv_application_company)
-            val date: TextView = view.findViewById(R.id.tv_application_date)
-            val interview: TextView = view.findViewById(R.id.tv_application_interview)
-        }
+        /** ViewHolder giữ ViewBinding của dòng (Lecture 8). */
+        class Holder(val binding: ItemCandidateApplicationBinding) : RecyclerView.ViewHolder(binding.root)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
-            LayoutInflater.from(parent.context).inflate(R.layout.item_candidate_application, parent, false)
+            ItemCandidateApplicationBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         )
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val item = getItem(position)
-            val context = holder.itemView.context
+            val context = holder.binding.root.context
             val app = item.application.application
             val job = item.application.job
-            holder.title.text = job.title
-            holder.company.text = context.getString(R.string.candidate_job_meta, job.company, job.location)
-            holder.date.text = context.getString(R.string.candidate_applied_date, context.formatDate(app.appliedAt))
+            holder.binding.tvApplicationJobTitle.text = job.title
+            holder.binding.tvApplicationCompany.text = context.getString(R.string.candidate_job_meta, job.company, job.location)
+            holder.binding.tvApplicationDate.text = context.getString(R.string.candidate_applied_date, context.formatDate(app.appliedAt))
             // Ứng viên thấy "Đã gửi" thay cho nhãn "Mới" của nhà tuyển dụng.
-            holder.status.text = if (app.status == ApplicationStatus.NEW) {
+            holder.binding.tvApplicationStatus.text = if (app.status == ApplicationStatus.NEW) {
                 context.getString(R.string.candidate_status_new)
             } else {
                 context.getString(app.status.labelRes())
             }
-            holder.status.setBackgroundResource(app.status.badgeBackground())
-            holder.status.setTextColor(ContextCompat.getColor(context, app.status.badgeTextColor()))
+            holder.binding.tvApplicationStatus.setBackgroundResource(app.status.badgeBackground())
+            holder.binding.tvApplicationStatus.setTextColor(ContextCompat.getColor(context, app.status.badgeTextColor()))
 
             val interview = item.nextInterview
-            holder.interview.isVisible = interview != null
+            holder.binding.tvApplicationInterview.isVisible = interview != null
             if (interview != null) {
                 val mode = context.getString(
                     if (interview.mode == InterviewMode.ONLINE) R.string.interview_mode_online else R.string.interview_mode_onsite
                 )
-                holder.interview.text = context.getString(
+                holder.binding.tvApplicationInterview.text = context.getString(
                     R.string.candidate_applied_interview, context.formatDateTime(interview.startAt), mode
                 )
             }
-            holder.itemView.setOnClickListener { onClick(item) }
+            holder.binding.root.setOnClickListener { onClick(item) }
         }
 
         private companion object {

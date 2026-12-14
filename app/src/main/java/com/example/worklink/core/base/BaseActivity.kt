@@ -11,7 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.annotation.StringRes
 import com.example.worklink.core.ext.hideKeyboard
+import com.example.worklink.core.ext.showSnackbar
 
 /**
  * Activity gốc của toàn app. Mọi màn hình nên kế thừa lớp này để có sẵn:
@@ -29,18 +31,31 @@ abstract class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
     }
 
-    override fun setContentView(layoutResID: Int) {
-        super.setContentView(layoutResID)
-        installInsets()
-    }
-
+    /**
+     * Mọi màn hình gọi setContentView(binding.root) (ViewBinding, Lecture 2).
+     * Sau khi gắn, cha của binding.root chính là khung nội dung của cửa sổ: chừa chỗ cho thanh hệ thống trên khung đó.
+     */
     override fun setContentView(view: View?) {
         super.setContentView(view)
-        installInsets()
+        contentRoot = view
+        (view?.parent as? View)?.let(::installInsets)
     }
 
-    private fun installInsets() {
-        val content = findViewById<View>(android.R.id.content)
+    /** View gốc của màn hình (binding.root), dùng làm chỗ gắn Snackbar. */
+    private var contentRoot: View? = null
+
+    /** View mà Snackbar nằm phía trên (màn có thanh điều hướng dưới thì trả về thanh đó). */
+    open val snackbarAnchor: View? get() = null
+
+    /** Snackbar thông báo kết quả thao tác (Lecture 5), có thể kèm nút hành động như HOÀN TÁC. */
+    fun snack(message: String, @StringRes actionRes: Int? = null, action: (() -> Unit)? = null) {
+        contentRoot?.showSnackbar(message, snackbarAnchor, actionRes, action)
+    }
+
+    fun snack(@StringRes messageRes: Int, @StringRes actionRes: Int? = null, action: (() -> Unit)? = null) =
+        snack(getString(messageRes), actionRes, action)
+
+    private fun installInsets(content: View) {
         ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()

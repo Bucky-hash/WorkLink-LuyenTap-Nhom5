@@ -17,6 +17,7 @@ import com.example.worklink.core.nav.Role
 import com.example.worklink.core.nav.RoleTabs
 import com.example.worklink.core.ui.ChatFab
 import com.example.worklink.core.ui.WorklinkBottomNav
+import com.example.worklink.databinding.ActivityRoleHostBinding
 
 /**
  * Khung chính của mỗi vai trò: vùng nội dung + nút chat + thanh điều hướng dưới.
@@ -33,10 +34,10 @@ abstract class BaseHostActivity : BaseActivity() {
     /** Bấm nút chat nổi. Mặc định chưa làm gì. */
     protected open fun onChatClick() = Unit
 
-    protected lateinit var bottomNav: WorklinkBottomNav
-        private set
-    protected lateinit var chatFab: ChatFab
-        private set
+    private lateinit var binding: ActivityRoleHostBinding
+
+    protected val bottomNav: WorklinkBottomNav get() = binding.bottomNav
+    protected val chatFab: ChatFab get() = binding.chatFab
 
     private var currentTabId = View.NO_ID
     private var firstTabId = View.NO_ID
@@ -56,11 +57,9 @@ abstract class BaseHostActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_role_host)
+        binding = ActivityRoleHostBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         askNotificationPermissionOnce()
-
-        bottomNav = findViewById(R.id.bottom_nav)
-        chatFab = findViewById(R.id.chat_fab)
 
         val tabs = RoleTabs.of(role)
         firstTabId = tabs.first().id
@@ -71,14 +70,29 @@ abstract class BaseHostActivity : BaseActivity() {
         bottomNav.setTabs(tabs, currentTabId)
         bottomNav.onTabSelected = { showTab(it) }
 
-        chatFab.isVisible = role.hasChatFab
         chatFab.setOnClickListener { onChatClick() }
 
         onBackPressedDispatcher.addCallback(this, backToFirstTab)
-        backToFirstTab.isEnabled = currentTabId != firstTabId
+
+        // Màn chi tiết (Fragment) được mở đè lên tab và lưu vào Back Stack (Lecture 7).
+        // Khi có màn chi tiết: ẩn thanh điều hướng + nút chat; nút Back do FragmentManager tự pop.
+        supportFragmentManager.addOnBackStackChangedListener { updateChrome() }
+        updateChrome()
 
         if (savedInstanceState == null) showTab(tabs.first())
     }
+
+    private val hasDetailOnTop: Boolean get() = supportFragmentManager.backStackEntryCount > 0
+
+    private fun updateChrome() {
+        val detail = hasDetailOnTop
+        bottomNav.isVisible = !detail
+        chatFab.isVisible = role.hasChatFab && !detail
+        backToFirstTab.isEnabled = !detail && currentTabId != firstTabId
+    }
+
+    /** Snackbar nằm phía trên thanh điều hướng dưới (khi thanh đang hiện). */
+    override val snackbarAnchor: View? get() = bottomNav.takeIf { it.isVisible }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -110,7 +124,7 @@ abstract class BaseHostActivity : BaseActivity() {
         }
         transaction.commit()
         currentTabId = tab.id
-        backToFirstTab.isEnabled = tab.id != firstTabId
+        updateChrome()
     }
 
     private fun tagOf(tabId: Int) = "$TAG_PREFIX$tabId"

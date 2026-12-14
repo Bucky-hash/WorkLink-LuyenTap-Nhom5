@@ -54,9 +54,6 @@
             android:name=".ui.account.AccountActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.candidate.CandidateJobDetailActivity"
-            android:exported="false" />
-        <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false" />
         <activity
@@ -68,10 +65,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.employer.applicants.JobApplicantsActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ui.employer.applicants.ApplicantDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

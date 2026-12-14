@@ -7,18 +7,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -49,12 +43,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.example.worklink.databinding.FragmentEmployerCandidatesBinding
+import com.example.worklink.databinding.ItemApplicantCardBinding
+import androidx.fragment.app.FragmentContainerView
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 /** Một dòng trong danh sách: hồ sơ ứng tuyển hoặc CV tìm được (D4). */
 sealed interface CandidateRow {
@@ -71,18 +67,28 @@ class EmployerCandidatesViewModel(
     fixedJobId: Long
 ) : ViewModel() {
 
-    val searchMode = MutableStateFlow(false)
-    val jobId = MutableStateFlow(fixedJobId)
-    val stage = MutableStateFlow<ApplicationStatus?>(null)
-    private val query = MutableStateFlow("")
-    val searchFilter = MutableStateFlow(CandidateSearchFilter())
+    // Dữ liệu đầu vào (bộ lọc) giữ nội bộ; Fragment chỉ đổi qua các hàm set... (đóng gói như Lecture 8).
+    private val _searchMode = MutableStateFlow(false)
+    private val _jobId = MutableStateFlow(fixedJobId)
+    private val _stage = MutableStateFlow<ApplicationStatus?>(null)
+    private val _query = MutableStateFlow("")
+    private val _searchFilter = MutableStateFlow(CandidateSearchFilter())
 
-    val myJobs: StateFlow<List<JobEntity>> = jobRepository.observeMyJobs()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val myJobsFlow = jobRepository.observeMyJobs()
+
+    // Dữ liệu ra cho giao diện: LiveData, Fragment observe(viewLifecycleOwner).
+    val searchMode: LiveData<Boolean> = _searchMode.asLiveData()
+    val stage: LiveData<ApplicationStatus?> = _stage.asLiveData()
+    val myJobs: LiveData<List<JobEntity>> = myJobsFlow.asLiveData()
+
+    /** Tin đang dùng để lọc (null = tất cả tin). */
+    val selectedJob: LiveData<JobEntity?> = combine(_jobId, myJobsFlow) { id, jobs ->
+        jobs.firstOrNull { it.id == id }
+    }.asLiveData()
 
     /** Hồ sơ ứng tuyển vào tin của tôi, lọc theo tin / giai đoạn / từ khóa. */
-    val applied: StateFlow<List<ApplicantItem>?> = combine(
-        jobId.flatMapLatest { applicationRepository.observeForMyJobs(it) }, stage, query
+    val applied: LiveData<List<ApplicantItem>> = combine(
+        _jobId.flatMapLatest { applicationRepository.observeForMyJobs(it) }, _stage, _query
     ) { items, s, q ->
         val k = q.trim().foldForSearch()
         items.filter { item ->
@@ -90,18 +96,25 @@ class EmployerCandidatesViewModel(
                 (k.isEmpty() || item.name.foldForSearch().contains(k) ||
                     item.position.foldForSearch().contains(k) || item.jobTitle.foldForSearch().contains(k))
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.asLiveData()
 
     /** D4: CV công khai khớp bộ lọc, đã xếp theo mức khớp. */
-    val found: StateFlow<List<CandidateMatch>?> = searchFilter
+    val found: LiveData<List<CandidateMatch>> = _searchFilter
         .flatMapLatest { cvRepository.searchCandidates(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .asLiveData()
 
-    fun setQuery(value: String) { query.value = value }
+    /** Bộ lọc tìm ứng viên hiện tại (để điền lại các ô nhập). */
+    val currentSearchFilter: CandidateSearchFilter get() = _searchFilter.value
+
+    fun setSearchMode(search: Boolean) { _searchMode.value = search }
+    fun setJobId(id: Long) { _jobId.value = id }
+    fun setStage(value: ApplicationStatus?) { _stage.value = value }
+    fun setQuery(value: String) { _query.value = value }
+    fun setSearchFilter(filter: CandidateSearchFilter) { _searchFilter.value = filter }
 
     /** Điền bộ lọc tìm ứng viên từ yêu cầu của một tin (kỹ năng, vị trí, địa điểm). */
     fun fillSearchFromJob(job: JobEntity) {
-        searchFilter.value = CandidateSearchFilter(
+        _searchFilter.value = CandidateSearchFilter(
             skills = job.skills, position = "", location = job.location, minYears = 0
         )
     }
@@ -122,7 +135,10 @@ class EmployerCandidatesViewModel(
  *    chỉ CV cho phép nhà tuyển dụng xem, xếp theo mức khớp.
  * Mở với [ARG_JOB_ID] (từ "Quản lý bài đăng") thì cố định một tin, ẩn phần chuyển chế độ.
  */
-class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candidates) {
+class EmployerCandidatesFragment : BaseFragment() {
+
+    private var _binding: FragmentEmployerCandidatesBinding? = null
+    private val binding get() = _binding!!
 
     private val fixedJobId by lazy { arguments?.getLong(ARG_JOB_ID) ?: 0L }
 
@@ -139,113 +155,121 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
 
     private lateinit var adapter: CandidateAdapter
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentEmployerCandidatesBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val fixed = fixedJobId > 0
 
-        view.findViewById<View>(R.id.tv_candidates_back).apply {
+        binding.tvCandidatesBack.apply {
             isVisible = fixed
             setOnClickListener { requireActivity().finish() }
         }
-        arguments?.getString(ARG_JOB_TITLE)?.let { view.findViewById<TextView>(R.id.tv_candidates_title).text = it }
-        view.findViewById<View>(R.id.ll_candidates_modes).isVisible = !fixed
+        arguments?.getString(ARG_JOB_TITLE)?.let { binding.tvCandidatesTitle.text = it }
+        binding.llCandidatesModes.isVisible = !fixed
 
-        val modeApplied = view.findViewById<TextView>(R.id.tv_candidates_mode_applied)
-        val modeSearch = view.findViewById<TextView>(R.id.tv_candidates_mode_search)
-        modeApplied.setOnClickListener { viewModel.searchMode.value = false }
-        modeSearch.setOnClickListener { viewModel.searchMode.value = true }
+        val modeApplied = binding.tvCandidatesModeApplied
+        val modeSearch = binding.tvCandidatesModeSearch
+        modeApplied.setOnClickListener { viewModel.setSearchMode(false) }
+        modeSearch.setOnClickListener { viewModel.setSearchMode(true) }
 
-        val jobSelector = view.findViewById<TextView>(R.id.tv_candidates_job)
+        val jobSelector = binding.tvCandidatesJob
         jobSelector.isVisible = !fixed
-        jobSelector.setOnClickListener { pickJob { job -> viewModel.jobId.value = job?.id ?: 0L } }
+        jobSelector.setOnClickListener { pickJob { job -> viewModel.setJobId(job?.id ?: 0L) } }
 
         val stages = linkedMapOf<ApplicationStatus?, TextView>(
-            null to view.findViewById(R.id.tv_stage_all),
-            ApplicationStatus.NEW to view.findViewById(R.id.tv_stage_new),
-            ApplicationStatus.CV_APPROVED to view.findViewById(R.id.tv_stage_cv_approved),
-            ApplicationStatus.INTERVIEW to view.findViewById(R.id.tv_stage_interview),
-            ApplicationStatus.REJECTED to view.findViewById(R.id.tv_stage_rejected)
+            null to binding.tvStageAll,
+            ApplicationStatus.NEW to binding.tvStageNew,
+            ApplicationStatus.CV_APPROVED to binding.tvStageCvApproved,
+            ApplicationStatus.INTERVIEW to binding.tvStageInterview,
+            ApplicationStatus.REJECTED to binding.tvStageRejected
         )
-        stages.forEach { (s, chip) -> chip.setOnClickListener { viewModel.stage.value = s } }
-        view.findViewById<EditText>(R.id.et_candidates_query).doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
+        stages.forEach { (s, chip) -> chip.setOnClickListener { viewModel.setStage(s) } }
+        binding.etCandidatesQuery.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
 
-        bindSearchPanel(view)
+        bindSearchPanel()
 
         adapter = CandidateAdapter(
             onView = ::openDetail,
             onApprove = { item ->
                 viewModel.approve(item.applicationId)
-                toast(R.string.applicant_approved_toast)
+                snack(R.string.applicant_approved_toast)
             },
             onSchedule = { item ->
                 requireActivity().showScheduleInterview { startAt, mode, note ->
                     viewModel.schedule(item.applicationId, startAt, mode, note)
-                    toast(getString(R.string.schedule_done, requireContext().formatDateTime(startAt), getString(R.string.schedule_reminder_offsets)))
+                    snack(getString(R.string.schedule_done, requireContext().formatDateTime(startAt), getString(R.string.schedule_reminder_offsets)))
                 }
             }
         )
-        view.findViewById<RecyclerView>(R.id.rv_candidates).apply {
+        binding.rvCandidates.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = this@EmployerCandidatesFragment.adapter
         }
 
-        val count = view.findViewById<TextView>(R.id.tv_candidates_count)
-        val empty = view.findViewById<TextView>(R.id.tv_candidates_empty)
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    combine(viewModel.searchMode, viewModel.applied, viewModel.found) { search, applied, found ->
-                        Triple(search, applied, found)
-                    }.collect { (search, applied, found) ->
-                        modeApplied.isSelected = !search
-                        modeSearch.isSelected = search
-                        view.findViewById<View>(R.id.ll_candidates_applied_panel).isVisible = !search
-                        view.findViewById<View>(R.id.ll_candidates_search_panel).isVisible = search
-                        if (search) {
-                            val list = found ?: return@collect
-                            adapter.submitList(list.map { CandidateRow.Found(it) })
-                            count.text = getString(R.string.search_result_count, list.size)
-                            empty.setText(R.string.search_empty)
-                            empty.isVisible = list.isEmpty()
-                        } else {
-                            val list = applied ?: return@collect
-                            adapter.submitList(list.map { CandidateRow.Applied(it) })
-                            count.text = getString(R.string.candidates_total, list.size)
-                            empty.setText(R.string.candidates_empty)
-                            empty.isVisible = list.isEmpty()
-                        }
-                    }
-                }
-                launch { viewModel.stage.collect { s -> stages.forEach { (k, chip) -> chip.isSelected = k == s } } }
-                launch {
-                    combine(viewModel.jobId, viewModel.myJobs) { id, jobs -> jobs.firstOrNull { it.id == id } }
-                        .collect { job ->
-                            jobSelector.text = job?.let { getString(R.string.candidates_job_filter, it.title) }
-                                ?: getString(R.string.candidates_job_all)
-                        }
-                }
+        val count = binding.tvCandidatesCount
+        val empty = binding.tvCandidatesEmpty
+        // Ba nguồn LiveData cùng quyết định danh sách hiển thị: chế độ, hồ sơ ứng tuyển, kết quả tìm.
+        // Mỗi lần một nguồn đổi thì vẽ lại theo giá trị mới nhất của cả ba (Lecture 8: observe(viewLifecycleOwner)).
+        fun renderList() {
+            val search = viewModel.searchMode.value ?: false
+            modeApplied.isSelected = !search
+            modeSearch.isSelected = search
+            binding.llCandidatesAppliedPanel.isVisible = !search
+            binding.llCandidatesSearchPanel.isVisible = search
+            if (search) {
+                val list = viewModel.found.value ?: return
+                adapter.submitList(list.map { CandidateRow.Found(it) })
+                count.text = getString(R.string.search_result_count, list.size)
+                empty.setText(R.string.search_empty)
+                empty.isVisible = list.isEmpty()
+            } else {
+                val list = viewModel.applied.value ?: return
+                adapter.submitList(list.map { CandidateRow.Applied(it) })
+                count.text = getString(R.string.candidates_total, list.size)
+                empty.setText(R.string.candidates_empty)
+                empty.isVisible = list.isEmpty()
             }
         }
+        viewModel.searchMode.observe(viewLifecycleOwner) { renderList() }
+        viewModel.applied.observe(viewLifecycleOwner) { renderList() }
+        viewModel.found.observe(viewLifecycleOwner) { renderList() }
+
+        viewModel.stage.observe(viewLifecycleOwner) { s -> stages.forEach { (k, chip) -> chip.isSelected = k == s } }
+        viewModel.selectedJob.observe(viewLifecycleOwner) { job ->
+            jobSelector.text = job?.let { getString(R.string.candidates_job_filter, it.title) }
+                ?: getString(R.string.candidates_job_all)
+        }
+        // Danh sách tin của tôi: dùng khi chọn tin; chưa có tin nào thì không lấy yêu cầu từ tin được.
+        viewModel.myJobs.observe(viewLifecycleOwner) { jobs -> binding.btnSearchFromJob.isEnabled = jobs.isNotEmpty() }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null // BẮT BUỘC: giải phóng ViewBinding khi View bị hủy (Lecture 7)
     }
 
     /** Ô tìm ứng viên: đổi chữ là tìm lại ngay (truy vấn Room, nhanh với dữ liệu demo). */
-    private fun bindSearchPanel(view: View) {
-        val keyword = view.findViewById<EditText>(R.id.et_search_keyword)
-        val skills = view.findViewById<EditText>(R.id.et_search_skills)
-        val position = view.findViewById<EditText>(R.id.et_search_position)
-        val location = view.findViewById<EditText>(R.id.et_search_location)
-        val years = view.findViewById<EditText>(R.id.et_search_years)
+    private fun bindSearchPanel() {
+        val keyword = binding.etSearchKeyword
+        val skills = binding.etSearchSkills
+        val position = binding.etSearchPosition
+        val location = binding.etSearchLocation
+        val years = binding.etSearchYears
         var updatingFromCode = false
 
         fun push() {
             if (updatingFromCode) return
-            viewModel.searchFilter.value = CandidateSearchFilter(
+            viewModel.setSearchFilter(CandidateSearchFilter(
                 keyword = keyword.text.toString().trim(),
                 skills = skills.text.toString().split(',', ';').map { it.trim() }.filter { it.isNotEmpty() },
                 position = position.text.toString().trim(),
                 location = location.text.toString().trim(),
                 minYears = years.text.toString().toIntOrNull() ?: 0
-            )
+            ))
         }
         listOf(keyword, skills, position, location, years).forEach { it.doAfterTextChanged { push() } }
 
@@ -258,22 +282,22 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
             years.setText(if (filter.minYears > 0) filter.minYears.toString() else "")
             updatingFromCode = false
         }
-        view.findViewById<View>(R.id.btn_search_from_job).setOnClickListener {
+        binding.btnSearchFromJob.setOnClickListener {
             pickJob(allowAll = false) { job ->
                 if (job != null) {
                     viewModel.fillSearchFromJob(job)
-                    fill(viewModel.searchFilter.value)
+                    fill(viewModel.currentSearchFilter)
                 }
             }
         }
-        view.findViewById<View>(R.id.btn_search_clear).setOnClickListener {
-            viewModel.searchFilter.value = CandidateSearchFilter()
+        binding.btnSearchClear.setOnClickListener {
+            viewModel.setSearchFilter(CandidateSearchFilter())
             fill(CandidateSearchFilter())
         }
     }
 
     private fun pickJob(allowAll: Boolean = true, onPicked: (JobEntity?) -> Unit) {
-        val jobs = viewModel.myJobs.value
+        val jobs = viewModel.myJobs.value.orEmpty()
         val labels = (if (allowAll) listOf(getString(R.string.candidates_job_all)) else emptyList()) + jobs.map { it.title }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.candidates_pick_job)
@@ -284,35 +308,36 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
             .show()
     }
 
+    /** Mở chi tiết bằng Fragment Result API + Back Stack (Lecture 7). */
     private fun openDetail(row: CandidateRow) {
-        val intent = when (row) {
-            is CandidateRow.Applied -> ApplicantDetailActivity.forApplication(requireContext(), row.item.applicationId)
-            is CandidateRow.Found -> ApplicantDetailActivity.forCv(requireContext(), row.match.cv.id)
+        when (row) {
+            is CandidateRow.Applied -> openApplicantDetail(row.item.applicationId)
+            is CandidateRow.Found -> openCvDetail(row.match.cv.id)
         }
-        startActivity(intent)
     }
 
     private class CandidateAdapter(
         private val onView: (CandidateRow) -> Unit,
         private val onApprove: (ApplicantItem) -> Unit,
         private val onSchedule: (ApplicantItem) -> Unit
-    ) : ListAdapter<CandidateRow, RecyclerView.ViewHolder>(DIFF) {
+    ) : ListAdapter<CandidateRow, CandidateAdapter.Holder>(DIFF) {
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
-            object : RecyclerView.ViewHolder(
-                LayoutInflater.from(parent.context).inflate(R.layout.item_applicant_card, parent, false)
-            ) {}
+        /** ViewHolder giữ ViewBinding của thẻ ứng viên (Lecture 8). */
+        class Holder(val binding: ItemApplicantCardBinding) : RecyclerView.ViewHolder(binding.root)
 
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val v = holder.itemView
-            val c = v.context
-            val status = v.findViewById<TextView>(R.id.tv_applicant_status)
-            val match = v.findViewById<TextView>(R.id.tv_applicant_match)
-            val approve = v.findViewById<View>(R.id.btn_applicant_approve)
-            val schedule = v.findViewById<View>(R.id.btn_applicant_schedule)
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
+            Holder(ItemApplicantCardBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val v = holder.binding
+            val c = v.root.context
+            val status = v.tvApplicantStatus
+            val match = v.tvApplicantMatch
+            val approve = v.btnApplicantApprove
+            val schedule = v.btnApplicantSchedule
             val row = getItem(position)
-            v.findViewById<View>(R.id.btn_applicant_view).setOnClickListener { onView(row) }
-            v.setOnClickListener { onView(row) }
+            v.btnApplicantView.setOnClickListener { onView(row) }
+            v.root.setOnClickListener { onView(row) }
             when (row) {
                 is CandidateRow.Applied -> {
                     val item = row.item
@@ -322,7 +347,7 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
                     status.setTextColor(ContextCompat.getColor(c, item.status.badgeTextColor()))
                     match.text = c.getString(R.string.candidates_match, item.matchScore)
                     bindPerson(v, item.name, item.position, item.experienceYears, item.avatarPath)
-                    v.findViewById<TextView>(R.id.tv_applicant_extra).text =
+                    v.tvApplicantExtra.text =
                         c.getString(R.string.candidates_applied_for, item.jobTitle, c.relativeTime(item.appliedAt))
                     approve.isVisible = item.status == ApplicationStatus.NEW
                     schedule.isVisible = item.status != ApplicationStatus.REJECTED
@@ -334,7 +359,7 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
                     status.isVisible = false
                     match.text = c.getString(R.string.candidates_match, row.match.score)
                     bindPerson(v, cv.fullName, cv.targetPosition, cv.experienceYears, cv.avatarPath)
-                    v.findViewById<TextView>(R.id.tv_applicant_extra).text =
+                    v.tvApplicantExtra.text =
                         row.match.skills.joinToString(", ").ifEmpty { cv.address }
                     approve.isVisible = false
                     schedule.isVisible = false
@@ -342,20 +367,20 @@ class EmployerCandidatesFragment : BaseFragment(R.layout.fragment_employer_candi
             }
         }
 
-        private fun bindPerson(v: View, name: String, position: String, years: Int, avatarPath: String?) {
-            v.findViewById<TextView>(R.id.tv_applicant_name).text = name
-            v.findViewById<TextView>(R.id.tv_applicant_meta).text =
-                v.context.getString(R.string.candidates_meta, position, years)
-            val avatar = v.findViewById<ImageView>(R.id.iv_applicant_avatar)
+        private fun bindPerson(v: ItemApplicantCardBinding, name: String, position: String, years: Int, avatarPath: String?) {
+            v.tvApplicantName.text = name
+            v.tvApplicantMeta.text =
+                v.root.context.getString(R.string.candidates_meta, position, years)
+            val avatar = v.ivApplicantAvatar
             val file = avatarPath?.takeIf { it.startsWith("/") }?.let(::File)?.takeIf { it.exists() }
             if (file != null) {
                 avatar.setPadding(0, 0, 0, 0)
                 avatar.imageTintList = null
                 avatar.setImageURI(Uri.fromFile(file))
             } else {
-                val pad = (12 * v.resources.displayMetrics.density).toInt()
+                val pad = (12 * v.root.resources.displayMetrics.density).toInt()
                 avatar.setPadding(pad, pad, pad, pad)
-                avatar.imageTintList = ContextCompat.getColorStateList(v.context, R.color.wl_primary_dark)
+                avatar.imageTintList = ContextCompat.getColorStateList(v.root.context, R.color.wl_primary_dark)
                 avatar.setImageResource(R.drawable.ic_user)
             }
         }
@@ -392,12 +417,14 @@ class JobApplicantsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = FrameLayout(this).apply { id = R.id.job_applicants_container }
+        // Khung chứa Fragment chuẩn Jetpack (Lecture 7): FragmentContainerView thay cho FrameLayout.
+        val container = FragmentContainerView(this).apply { id = R.id.job_applicants_container }
         setContentView(container)
         if (savedInstanceState == null) {
             val jobId = intent.getLongExtra(EXTRA_JOB_ID, 0L)
             val title = intent.getStringExtra(EXTRA_JOB_TITLE).orEmpty()
             supportFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
                 .replace(R.id.job_applicants_container, EmployerCandidatesFragment.forJob(jobId, title))
                 .commit()
         }

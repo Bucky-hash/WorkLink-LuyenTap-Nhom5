@@ -11,12 +11,11 @@ import com.example.worklink.data.model.toAdminJob
 import com.example.worklink.data.model.toAdminUser
 import com.example.worklink.data.repository.AdminRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.asLiveData
 
 private const val STOP_TIMEOUT_MS = 5_000L
 
@@ -24,14 +23,14 @@ private const val STOP_TIMEOUT_MS = 5_000L
 data class AdminStats(val totalUsers: Int, val totalJobs: Int, val recruiters: Int, val activeJobs: Int)
 
 class AdminDashboardViewModel(repo: AdminRepository) : ViewModel() {
-    val stats: StateFlow<AdminStats> = combine(repo.observeUsers(), repo.observeJobs()) { users, jobs ->
+    val stats: LiveData<AdminStats> = combine(repo.observeUsers(), repo.observeJobs()) { users, jobs ->
         AdminStats(
             totalUsers = users.size,
             totalJobs = jobs.size,
             recruiters = users.count { it.role == UserRole.EMPLOYER },
             activeJobs = jobs.count { it.status == JobStatus.APPROVED }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AdminStats(0, 0, 0, 0))
+    }.asLiveData()
 }
 
 /** Duyệt tin. Bộ lọc và từ khóa nằm trong ViewModel nên xoay màn hình không mất. */
@@ -40,9 +39,8 @@ class AdminJobsViewModel(private val repo: AdminRepository) : ViewModel() {
     private val _status = MutableStateFlow<JobStatus?>(null)
     private val _query = MutableStateFlow("")
 
-    val status: StateFlow<JobStatus?> = _status
-
-    val jobs: StateFlow<List<AdminJob>> = combine(
+    val status: LiveData<JobStatus?> = _status.asLiveData()
+    val jobs: LiveData<List<AdminJob>> = combine(
         repo.observeJobs().map { list -> list.map { it.toAdminJob() } }, _status, _query
     ) { all, status, query ->
         val keyword = query.trim()
@@ -53,7 +51,7 @@ class AdminJobsViewModel(private val repo: AdminRepository) : ViewModel() {
                     job.company.contains(keyword, ignoreCase = true) ||
                     job.location.contains(keyword, ignoreCase = true))
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    }.asLiveData()
 
     fun setStatus(status: JobStatus?) { _status.value = status }
     fun setQuery(query: String) { _query.value = query }
@@ -69,9 +67,8 @@ class AdminUsersViewModel(private val repo: AdminRepository) : ViewModel() {
     private val _role = MutableStateFlow<UserRole?>(null)
     private val _query = MutableStateFlow("")
 
-    val role: StateFlow<UserRole?> = _role
-
-    val users: StateFlow<List<AdminUser>> = combine(
+    val role: LiveData<UserRole?> = _role.asLiveData()
+    val users: LiveData<List<AdminUser>> = combine(
         repo.observeUsers().map { list -> list.map { it.toAdminUser() } }, _role, _query
     ) { all, role, query ->
         val keyword = query.trim()
@@ -81,7 +78,7 @@ class AdminUsersViewModel(private val repo: AdminRepository) : ViewModel() {
                     user.name.contains(keyword, ignoreCase = true) ||
                     user.email.contains(keyword, ignoreCase = true))
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    }.asLiveData()
 
     fun setRole(role: UserRole?) { _role.value = role }
     fun setQuery(query: String) { _query.value = query }

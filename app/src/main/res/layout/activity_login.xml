@@ -14,7 +14,9 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <include layout="@layout/include_auth_header" />
+        <include
+            android:id="@+id/auth_header"
+            layout="@layout/include_auth_header" />
 
         <!-- Form: các trường cách nhau 20 -->
         <LinearLayout

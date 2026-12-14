@@ -24,6 +24,7 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.example.worklink.databinding.ActivityPostJobBinding
 
 /**
  * Đăng tin tuyển dụng (Figma "Nhà tuyển dụng - Đăng tin tuyển dụng").
@@ -32,33 +33,36 @@ import kotlinx.coroutines.launch
  */
 class PostJobActivity : BaseActivity() {
 
-    private lateinit var scroll: ScrollView
-    private lateinit var title: CvField
-    private lateinit var company: CvField
-    private lateinit var category: CvField
-    private lateinit var province: CvField
-    private lateinit var address: CvField
-    private lateinit var jobType: CvField
-    private lateinit var workMode: RadioGroup
-    private lateinit var negotiable: CheckBox
-    private lateinit var salaryFrom: CvField
-    private lateinit var salaryTo: CvField
-    private lateinit var quantity: CvField
-    private lateinit var deadline: CvField
-    private lateinit var experience: CvField
-    private lateinit var education: CvField
-    private lateinit var skills: CvField
-    private lateinit var description: CvField
-    private lateinit var requirements: CvField
-    private lateinit var benefits: CvField
-    private lateinit var contactName: CvField
-    private lateinit var contactEmail: CvField
-    private lateinit var contactPhone: CvField
+    private lateinit var binding: ActivityPostJobBinding
+
+    private val scroll: ScrollView get() = binding.postScroll
+    // Không đặt tên "title" để tránh trùng getTitle() của Activity.
+    private val titleField: CvField get() = binding.postTitle
+    private val company: CvField get() = binding.postCompany
+    private val category: CvField get() = binding.postCategory
+    private val province: CvField get() = binding.postProvince
+    private val address: CvField get() = binding.postAddress
+    private val jobType: CvField get() = binding.postJobType
+    private val workMode: RadioGroup get() = binding.rgPostWorkMode
+    private val negotiable: CheckBox get() = binding.cbPostNegotiable
+    private val salaryFrom: CvField get() = binding.postSalaryFrom
+    private val salaryTo: CvField get() = binding.postSalaryTo
+    private val quantity: CvField get() = binding.postQuantity
+    private val deadline: CvField get() = binding.postDeadline
+    private val experience: CvField get() = binding.postExperience
+    private val education: CvField get() = binding.postEducation
+    private val skills: CvField get() = binding.postSkills
+    private val description: CvField get() = binding.postDescription
+    private val requirements: CvField get() = binding.postRequirements
+    private val benefits: CvField get() = binding.postBenefits
+    private val contactName: CvField get() = binding.postContactName
+    private val contactEmail: CvField get() = binding.postContactEmail
+    private val contactPhone: CvField get() = binding.postContactPhone
 
     /** Tên ô -> CvField: dùng cho lưu / nạp nháp. */
     private val draftFields by lazy {
         mapOf(
-            "title" to title, "company" to company, "category" to category, "province" to province,
+            "title" to titleField, "company" to company, "category" to category, "province" to province,
             "address" to address, "jobType" to jobType, "salaryFrom" to salaryFrom, "salaryTo" to salaryTo,
             "quantity" to quantity, "deadline" to deadline, "experience" to experience, "education" to education,
             "skills" to skills, "description" to description, "requirements" to requirements,
@@ -69,44 +73,22 @@ class PostJobActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_post_job)
-        bindViews()
+        binding = ActivityPostJobBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setupNumberInputs()
         bindActions()
         if (savedInstanceState == null) prefill()
     }
 
-    private fun bindViews() {
-        scroll = findViewById(R.id.post_scroll)
-        title = findViewById(R.id.post_title)
-        company = findViewById(R.id.post_company)
-        category = findViewById(R.id.post_category)
-        province = findViewById(R.id.post_province)
-        address = findViewById(R.id.post_address)
-        jobType = findViewById(R.id.post_job_type)
-        workMode = findViewById(R.id.rg_post_work_mode)
-        negotiable = findViewById(R.id.cb_post_negotiable)
-        salaryFrom = findViewById(R.id.post_salary_from)
-        salaryTo = findViewById(R.id.post_salary_to)
-        quantity = findViewById(R.id.post_quantity)
-        deadline = findViewById(R.id.post_deadline)
-        experience = findViewById(R.id.post_experience)
-        education = findViewById(R.id.post_education)
-        skills = findViewById(R.id.post_skills)
-        description = findViewById(R.id.post_description)
-        requirements = findViewById(R.id.post_requirements)
-        benefits = findViewById(R.id.post_benefits)
-        contactName = findViewById(R.id.post_contact_name)
-        contactEmail = findViewById(R.id.post_contact_email)
-        contactPhone = findViewById(R.id.post_contact_phone)
-
+    private fun setupNumberInputs() {
         listOf(salaryFrom, salaryTo, quantity).forEach { it.editText.inputType = InputType.TYPE_CLASS_NUMBER }
     }
 
     private fun bindActions() {
-        findViewById<View>(R.id.btn_post_back).setOnClickListener { finish() }
-        findViewById<View>(R.id.tv_post_save_draft_top).setOnClickListener { saveDraft() }
-        findViewById<View>(R.id.btn_post_draft).setOnClickListener { saveDraft() }
-        findViewById<View>(R.id.btn_post_submit).setOnClickListener { submit() }
+        binding.btnPostBack.setOnClickListener { finish() }
+        binding.tvPostSaveDraftTop.setOnClickListener { saveDraft() }
+        binding.btnPostDraft.setOnClickListener { saveDraft() }
+        binding.btnPostSubmit.setOnClickListener { submit() }
 
         category.onActionClick = { pickOption(category, R.array.job_category_options) }
         province.onActionClick = { pickOption(province, R.array.job_province_options) }
@@ -150,7 +132,7 @@ class PostJobActivity : BaseActivity() {
         values[KEY_NEGOTIABLE] = if (negotiable.isChecked) TRUE else ""
         values[KEY_WORK_MODE] = workModeIndex().toString()
         appContainer.preferences.saveJobDraft(userId, values)
-        toast(R.string.post_draft_saved)
+        snack(R.string.post_draft_saved)
     }
 
     private fun submit() {
@@ -163,7 +145,7 @@ class PostJobActivity : BaseActivity() {
         val mode = workModeIndex()
         val job = JobEntity(
             employerId = 0, // repository gán theo phiên đăng nhập
-            title = title.text,
+            title = titleField.text,
             company = company.text,
             location = province.text,
             salaryMin = if (negotiable.isChecked) 0 else million(salaryFrom.text),
@@ -186,7 +168,7 @@ class PostJobActivity : BaseActivity() {
             contactEmail = contactEmail.text,
             contactPhone = contactPhone.text
         )
-        val submitButton = findViewById<View>(R.id.btn_post_submit)
+        val submitButton = binding.btnPostSubmit
         submitButton.isEnabled = false
         lifecycleScope.launch {
             val id = appContainer.jobRepository.postJob(job)
@@ -207,7 +189,7 @@ class PostJobActivity : BaseActivity() {
             field.setError(getString(messageRes))
             if (first == null) first = field
         }
-        listOf(title, company, category, province, jobType, skills, description).forEach {
+        listOf(titleField, company, category, province, jobType, skills, description).forEach {
             if (it.text.isBlank()) fail(it, R.string.post_error_required) else it.setError(null)
         }
         if (!negotiable.isChecked) {

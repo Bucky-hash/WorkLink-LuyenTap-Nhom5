@@ -3,7 +3,7 @@ package com.example.worklink.ui.account
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.FrameLayout
+import androidx.fragment.app.FragmentContainerView
 import com.example.worklink.R
 import com.example.worklink.core.base.BaseActivity
 
@@ -12,10 +12,11 @@ class AccountActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val container = FrameLayout(this).apply { id = R.id.account_container }
+        val container = FragmentContainerView(this).apply { id = R.id.account_container }
         setContentView(container)
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
                 .replace(R.id.account_container, AccountFragment.newInstance(showBack = true))
                 .commit()
         }
