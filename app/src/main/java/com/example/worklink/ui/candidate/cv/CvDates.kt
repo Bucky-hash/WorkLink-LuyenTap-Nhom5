@@ -2,6 +2,7 @@ package com.example.worklink.ui.candidate.cv
 
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -25,5 +26,14 @@ object CvDates {
         formatter(pattern).parse(text)?.time
     } catch (e: ParseException) {
         null
+    }
+
+    /** Ngày hôm nay (theo giờ máy) quy về 00:00 UTC, cùng hệ quy chiếu với [parse] và MaterialDatePicker. */
+    fun todayUtcMillis(): Long {
+        val local = Calendar.getInstance()
+        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
     }
 }

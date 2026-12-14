@@ -8,17 +8,19 @@ import com.example.worklink.R
 import com.example.worklink.core.base.BaseActivity
 import com.example.worklink.core.ext.hideKeyboard
 import com.example.worklink.core.ext.toast
-import com.example.worklink.ui.admin.AdminMainActivity
-import com.example.worklink.ui.candidate.CandidateMainActivity
-import com.example.worklink.ui.employer.EmployerMainActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.worklink.data.repository.AuthRepository
+import com.example.worklink.data.repository.AuthResult
+import kotlinx.coroutines.launch
+import com.example.worklink.appContainer
+import com.example.worklink.ui.common.mainActivityClass
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
 /** Ứng viên - Đăng nhập (Figma "Ứng viên - Đăng nhập"). */
 class LoginActivity : BaseActivity() {
 
-    // DỮ LIỆU GIẢ: đổi sang repository thật khi có backend.
-    private val repository: AuthRepository = FakeAuthRepository()
+    private val repository: AuthRepository by lazy { appContainer.authRepository }
 
     private lateinit var emailLayout: TextInputLayout
     private lateinit var passwordLayout: TextInputLayout
@@ -54,8 +56,6 @@ class LoginActivity : BaseActivity() {
         findViewById<View>(R.id.btn_login).setOnClickListener { submit() }
         findViewById<View>(R.id.tv_forgot_password).setOnClickListener { toast(R.string.auth_feature_wip) }
         findViewById<View>(R.id.tv_go_register).setOnClickListener { switchTo(RegisterActivity::class.java) }
-        findViewById<View>(R.id.tv_role_employer).setOnClickListener { openMain(EmployerMainActivity::class.java) }
-        findViewById<View>(R.id.tv_role_admin).setOnClickListener { openMain(AdminMainActivity::class.java) }
     }
 
     private fun submit() {
@@ -69,13 +69,18 @@ class LoginActivity : BaseActivity() {
         if (emailError != null || passwordError != null) return
 
         passwordInput.hideKeyboard()
-        // "Ghi nhớ" chưa lưu gì vì chưa có backend / phiên đăng nhập; chỉ đọc giá trị để sau này dùng.
-        @Suppress("UNUSED_VARIABLE")
         val remember = findViewById<CheckBox>(R.id.cb_remember).isChecked
+        val loginButton = findViewById<View>(R.id.btn_login)
 
-        when (val result = repository.login(email, password)) {
-            is AuthResult.Success -> openMain(CandidateMainActivity::class.java)
-            is AuthResult.Failure -> toast(result.messageRes)
+        loginButton.isEnabled = false
+        lifecycleScope.launch {
+            val result = repository.login(email, password, remember)
+            loginButton.isEnabled = true
+            when (result) {
+                // Vai trò lấy từ tài khoản, không cho người dùng tự chọn.
+                is AuthResult.Success -> openMain(result.role.mainActivityClass())
+                is AuthResult.Failure -> toast(result.messageRes)
+            }
         }
     }
 }
