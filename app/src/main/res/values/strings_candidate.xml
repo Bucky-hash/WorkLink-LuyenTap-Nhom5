@@ -27,6 +27,9 @@
     <string name="candidate_cd_company_logo">Logo công ty</string>
     <string name="candidate_cd_source_logo">Nguồn tuyển dụng</string>
     <string name="candidate_cd_bookmark">Lưu việc làm</string>
+    <string name="candidate_cd_bookmark_saved">Bỏ lưu việc làm</string>
+    <!-- Dòng phụ của thẻ việc làm: địa điểm • thời gian đăng -->
+    <string name="candidate_job_meta">%1$s • %2$s</string>
 
     <!-- Màn hình Chi tiết việc làm -->
     <string name="candidate_detail_back">Quay lại</string>

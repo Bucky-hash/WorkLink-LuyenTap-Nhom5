@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Figma "Nhà tuyển dụng - Quản lý ứng viên" + D4 "Tìm ứng viên".
+  Hai chế độ: Hồ sơ ứng tuyển (lọc theo tin, giai đoạn, từ khóa) và Tìm ứng viên (kỹ năng, vị trí, địa điểm, số năm KN).
+  Danh sách không dài nên đặt chung trong một NestedScrollView với phần lọc.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wl_bg_screen"
+    android:clipToPadding="false"
+    android:paddingBottom="88dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tv_candidates_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:drawableStart="@drawable/ic_chevron_left"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:text="@string/candidates_back_to_posts"
+            android:textColor="@color/wl_employer_text_muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/posts_label"
+            android:textColor="@color/wl_employer_text_muted"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_candidates_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/candidates_title"
+            android:textAppearance="@style/TextAppearance.Worklink.Title" />
+
+        <LinearLayout
+            android:id="@+id/ll_candidates_modes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tv_candidates_mode_applied"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/candidates_mode_applied"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_candidates_mode_search"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/candidates_mode_search"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Chế độ 1: Hồ sơ ứng tuyển -->
+        <LinearLayout
+            android:id="@+id/ll_candidates_applied_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_candidates_job"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_employer_card"
+                android:drawableEnd="@drawable/ic_cv_field_chevron_down"
+                android:padding="12dp"
+                android:textColor="@color/wl_text_primary"
+                android:textSize="14sp"
+                tools:text="Tất cả tin tuyển dụng" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tv_stage_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/candidates_stage_all"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_stage_new"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/employer_applicant_status_new"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_stage_cv_approved"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/employer_applicant_status_cv_approved"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_stage_interview"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/employer_applicant_status_interview"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_stage_rejected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_admin_filter_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/employer_applicant_status_rejected"
+                    android:textColor="@color/wl_admin_filter_text"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <EditText
+                android:id="@+id/et_candidates_query"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/candidates_search_hint"
+                android:importantForAutofill="no" />
+        </LinearLayout>
+
+        <!-- Chế độ 2: Tìm ứng viên theo yêu cầu (D4) -->
+        <LinearLayout
+            android:id="@+id/ll_candidates_search_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/et_search_keyword"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/search_keyword_hint"
+                android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/et_search_skills"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/search_label_skills"
+                android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/et_search_position"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/search_label_position"
+                android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/et_search_location"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/search_label_location"
+                android:importantForAutofill="no" />
+            <EditText
+                android:id="@+id/et_search_years"
+                style="@style/Widget.Worklink.SearchField"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:hint="@string/search_label_min_years"
+                android:importantForAutofill="no"
+                android:inputType="number" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_search_from_job"
+                    style="@style/Widget.Worklink.Button.Tonal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/search_from_job" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_search_clear"
+                    style="@style/Widget.Worklink.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:minHeight="40dp"
+                    android:text="@string/search_clear"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_candidates_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textAppearance="@style/TextAppearance.Worklink.Caption"
+            tools:text="4 hồ sơ" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_candidates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false"
+            tools:listitem="@layout/item_applicant_card" />
+
+        <TextView
+            android:id="@+id/tv_candidates_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:textColor="@color/wl_text_secondary"
+            android:visibility="gone"
+            tools:text="@string/candidates_empty" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

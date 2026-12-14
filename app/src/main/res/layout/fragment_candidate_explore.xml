@@ -12,7 +12,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingBottom="16dp"
-        app:layout_constraintBottom_toTopOf="@id/bnv_candidate_main"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -80,7 +80,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:contentDescription="@string/candidate_cd_search_icon"
-                    android:src="@android:drawable/ic_menu_search"
+                    android:src="@drawable/ic_search"
                     app:tint="@color/candidate_text_hint" />
 
                 <EditText
@@ -228,6 +228,26 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- D3: cho biết danh sách đang xếp theo CV hay theo bộ lọc thủ công -->
+            <TextView
+                android:id="@+id/tv_candidate_recommended_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/candidate_text_secondary"
+                android:textSize="12sp"
+                tools:text="@string/candidate_recommend_by_cv" />
+
+            <TextView
+                android:id="@+id/tv_candidate_recommended_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/candidate_jobs_empty"
+                android:textColor="@color/candidate_text_hint"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_candidate_recommended_jobs"
                 android:layout_width="match_parent"
@@ -266,6 +286,16 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tv_candidate_latest_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/candidate_jobs_empty"
+                android:textColor="@color/candidate_text_hint"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rv_candidate_latest_jobs"
                 android:layout_width="match_parent"
@@ -278,19 +308,5 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- Bottom Navigation Bar -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bnv_candidate_main"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/candidate_bg_white"
-        app:itemIconTint="@color/selector_candidate_bottom_nav"
-        app:itemTextColor="@color/selector_candidate_bottom_nav"
-        app:labelVisibilityMode="labeled"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:menu="@menu/menu_candidate_bottom_nav" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
