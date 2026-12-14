@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung thông báo (ghi vào bảng notifications và thông báo hệ thống). Module: data/notify, reminder. -->
+<resources>
+    <string name="notif_job_submitted_title">Tin mới chờ duyệt</string>
+    <string name="notif_job_submitted_body">%1$s vừa gửi tin “%2$s”.</string>
+    <string name="notif_job_approved_title">Tin đã được duyệt</string>
+    <string name="notif_job_approved_body">Tin “%1$s” đã hiển thị cho ứng viên.</string>
+    <string name="notif_job_rejected_title">Tin bị từ chối</string>
+    <string name="notif_job_rejected_body">Tin “%1$s” bị từ chối. Lý do: %2$s</string>
+
+    <string name="notif_application_new_title">Hồ sơ mới</string>
+    <string name="notif_application_new_body">%1$s vừa ứng tuyển vị trí “%2$s”.</string>
+    <string name="notif_application_sent_title">Đã gửi hồ sơ</string>
+    <string name="notif_application_sent_body">Bạn đã ứng tuyển “%1$s” tại %2$s.</string>
+    <string name="notif_application_status_title">Cập nhật hồ sơ</string>
+    <string name="notif_application_status_body">Hồ sơ ứng tuyển “%1$s” của bạn: %2$s.</string>
+
+    <string name="notif_interview_new_title">Lịch phỏng vấn mới</string>
+    <string name="notif_interview_new_candidate_body">%1$s mời bạn phỏng vấn vị trí “%2$s” lúc %3$s (%4$s).</string>
+    <string name="notif_interview_new_employer_body">Đã hẹn phỏng vấn %1$s cho vị trí “%2$s” lúc %3$s.</string>
+    <string name="notif_interview_cancel_title">Lịch phỏng vấn đã hủy</string>
+    <string name="notif_interview_cancel_body">Lịch phỏng vấn “%1$s” lúc %2$s đã bị hủy.</string>
+
+    <string name="notif_reminder_title">Sắp đến giờ phỏng vấn</string>
+    <string name="notif_reminder_candidate_body">Còn %1$d phút: phỏng vấn “%2$s” tại %3$s lúc %4$s.</string>
+    <string name="notif_reminder_employer_body">Còn %1$d phút: phỏng vấn %2$s (%3$s) lúc %4$s.</string>
+
+    <string name="notif_channel_reminder_name">Nhắc lịch phỏng vấn</string>
+    <string name="notif_channel_reminder_desc">Thông báo trước giờ phỏng vấn cho ứng viên và nhà tuyển dụng</string>
+    <string name="notif_channel_general_name">Hoạt động tuyển dụng</string>
+    <string name="notif_channel_general_desc">Lịch phỏng vấn mới và cập nhật hồ sơ</string>
+
+    <string name="interview_mode_online">Trực tuyến</string>
+    <string name="interview_mode_onsite">Tại công ty</string>
+    <string name="notif_datetime_pattern">HH:mm dd/MM/yyyy</string>
+</resources>
