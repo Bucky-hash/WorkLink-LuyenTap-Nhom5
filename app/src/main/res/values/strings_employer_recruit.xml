@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nhà tuyển dụng (giai đoạn C, D4): Đăng tin, Quản lý bài đăng, Ứng viên, Chi tiết ứng viên, Lịch, Hồ sơ công ty. -->
+<resources>
+    <!-- Danh mục dùng chung với tab Khám phá của Ứng viên (chip "Lập trình" lọc theo giá trị này) -->
+    <string name="job_category_programming">Lập trình</string>
+    <string-array name="job_category_options">
+        <item>@string/job_category_programming</item>
+        <item>Thiết kế</item>
+        <item>Kế toán</item>
+        <item>Marketing</item>
+        <item>Kinh doanh</item>
+        <item>Nhân sự</item>
+        <item>Khác</item>
+    </string-array>
+    <string-array name="job_province_options">
+        <item>Hà Nội</item>
+        <item>Đà Nẵng</item>
+        <item>TP.HCM</item>
+        <item>Hải Phòng</item>
+        <item>Cần Thơ</item>
+        <item>Huế</item>
+    </string-array>
+    <string-array name="job_type_options">
+        <item>Toàn thời gian</item>
+        <item>Bán thời gian</item>
+        <item>Thực tập</item>
+        <item>Thời vụ</item>
+    </string-array>
+    <string-array name="job_experience_options">
+        <item>Không yêu cầu</item>
+        <item>Dưới 1 năm</item>
+        <item>1 - 2 năm</item>
+        <item>2 - 5 năm</item>
+        <item>Trên 5 năm</item>
+    </string-array>
+    <string-array name="job_education_options">
+        <item>Không yêu cầu</item>
+        <item>Trung cấp</item>
+        <item>Cao đẳng</item>
+        <item>Đại học</item>
+        <item>Sau đại học</item>
+    </string-array>
+
+    <!-- Đăng tin tuyển dụng (Figma "Nhà tuyển dụng - Đăng tin tuyển dụng") -->
+    <string name="post_brand">worklink</string>
+    <string name="post_save_draft">Lưu nháp</string>
+    <string name="post_title">Đăng tin tuyển dụng</string>
+    <string name="post_subtitle">Tin mới sẽ ở trạng thái “Chờ duyệt” cho đến khi Quản trị viên duyệt.</string>
+    <string name="post_required_note">* Thông tin bắt buộc</string>
+    <string name="post_section_info">Thông tin tuyển dụng</string>
+    <string name="post_section_salary">Lương &amp; điều kiện</string>
+    <string name="post_section_content">Nội dung công việc</string>
+    <string name="post_section_contact">Thông tin liên hệ</string>
+    <string name="post_label_title">Tiêu đề tin tuyển dụng *</string>
+    <string name="post_hint_title">VD: Lập trình viên Android</string>
+    <string name="post_label_company">Tên công ty *</string>
+    <string name="post_label_category">Ngành nghề *</string>
+    <string name="post_label_province">Tỉnh / Thành phố *</string>
+    <string name="post_label_address">Địa chỉ làm việc</string>
+    <string name="post_label_job_type">Loại công việc *</string>
+    <string name="post_label_work_mode">Hình thức làm việc</string>
+    <string name="post_mode_office">Tại văn phòng</string>
+    <string name="post_mode_remote">Từ xa</string>
+    <string name="post_mode_hybrid">Kết hợp</string>
+    <string name="post_negotiable">Lương thỏa thuận</string>
+    <string name="post_label_salary_from">Từ (triệu VNĐ)</string>
+    <string name="post_label_salary_to">Đến (triệu VNĐ)</string>
+    <string name="post_salary_unit">Đơn vị: triệu đồng / tháng</string>
+    <string name="post_label_quantity">Số lượng</string>
+    <string name="post_label_deadline">Hạn nộp</string>
+    <string name="post_label_experience">Kinh nghiệm</string>
+    <string name="post_label_education">Trình độ học vấn</string>
+    <string name="post_label_skills">Kỹ năng yêu cầu *</string>
+    <string name="post_hint_skills">Cách nhau bởi dấu phẩy: Kotlin, Android SDK, Git</string>
+    <string name="post_skills_helper">Dùng để gợi ý việc cho ứng viên phù hợp (chấm điểm theo kỹ năng).</string>
+    <string name="post_label_description">Mô tả công việc *</string>
+    <string name="post_label_requirements">Yêu cầu ứng viên</string>
+    <string name="post_label_benefits">Quyền lợi</string>
+    <string name="post_label_contact_name">Người liên hệ</string>
+    <string name="post_label_contact_email">Email nhận hồ sơ</string>
+    <string name="post_label_contact_phone">Số điện thoại</string>
+    <string name="post_show_contact">Hiển thị thông tin liên hệ cho ứng viên</string>
+    <string name="post_note">Tin tuyển dụng được Quản trị viên kiểm duyệt trước khi hiển thị. Thông tin sai sự thật có thể bị từ chối.</string>
+    <string name="post_action_draft">Lưu nháp</string>
+    <string name="post_action_submit">Đăng tin</string>
+    <string name="post_terms">Bằng việc đăng tin, bạn đồng ý với quy định đăng tin của worklink.</string>
+    <string name="post_error_required">Vui lòng nhập thông tin này</string>
+    <string name="post_error_salary">Mức lương “Đến” phải lớn hơn hoặc bằng “Từ”</string>
+    <string name="post_error_deadline">Hạn nộp phải sau hôm nay</string>
+    <string name="post_error_email">Email không hợp lệ</string>
+    <string name="post_draft_saved">Đã lưu nháp tin tuyển dụng</string>
+    <string name="post_submitted">Đã gửi tin, đang chờ Quản trị viên duyệt</string>
+    <string name="post_pick_deadline">Chọn hạn nộp</string>
+
+    <!-- Quản lý bài đăng (Figma "Nhà tuyển dụng - Quản lý bài đăng") -->
+    <string name="posts_label">Nhà tuyển dụng</string>
+    <string name="posts_title">Quản lý bài đăng</string>
+    <string name="posts_create">Đăng tin</string>
+    <string name="posts_filter_all">Tất cả</string>
+    <string name="posts_filter_active">Đang hiển thị</string>
+    <string name="posts_filter_pending">Chờ duyệt</string>
+    <string name="posts_filter_rejected">Bị từ chối</string>
+    <string name="posts_search_hint">Tìm bài đăng</string>
+    <string name="posts_count">%1$d bài đăng</string>
+    <string name="posts_new_applicants">%1$d hồ sơ mới</string>
+    <string name="posts_posted_on">Ngày đăng\n%1$s</string>
+    <string name="posts_deadline_on">Hạn nộp\n%1$s</string>
+    <string name="posts_applicants">%1$d hồ sơ ứng tuyển</string>
+    <string name="posts_reject_reason">Lý do từ chối: %1$s</string>
+    <string name="posts_action_applicants">Ứng viên</string>
+    <string name="posts_action_view">Xem tin</string>
+    <string name="posts_action_delete">Xóa tin</string>
+    <string name="posts_delete_title">Xóa tin tuyển dụng</string>
+    <string name="posts_delete_message">Xóa tin “%1$s”? Hồ sơ và lịch phỏng vấn của tin này cũng bị xóa.</string>
+    <string name="posts_deleted">Đã xóa tin</string>
+    <string name="posts_empty">Chưa có bài đăng nào. Bấm “Đăng tin” để tạo tin đầu tiên.</string>
+    <string name="posts_status_active">Đang hiển thị</string>
+
+    <!-- Ứng viên (Figma "Nhà tuyển dụng - Quản lý ứng viên") + Tìm ứng viên (D4) -->
+    <string name="candidates_title">Quản lý ứng viên</string>
+    <string name="candidates_mode_applied">Hồ sơ ứng tuyển</string>
+    <string name="candidates_mode_search">Tìm ứng viên</string>
+    <string name="candidates_job_all">Tất cả tin tuyển dụng</string>
+    <string name="candidates_job_filter">Tin: %1$s</string>
+    <string name="candidates_pick_job">Chọn tin tuyển dụng</string>
+    <string name="candidates_stage_all">Tất cả</string>
+    <string name="candidates_total">%1$d hồ sơ</string>
+    <string name="candidates_search_hint">Tìm theo tên, vị trí, tin</string>
+    <string name="candidates_empty">Chưa có hồ sơ nào</string>
+    <string name="candidates_match">Khớp %1$d%%</string>
+    <string name="candidates_meta">%1$s · %2$d năm kinh nghiệm</string>
+    <string name="candidates_applied_for">Ứng tuyển: %1$s · %2$s</string>
+    <string name="candidates_action_view">Xem hồ sơ</string>
+    <string name="candidates_action_approve">Duyệt CV</string>
+    <string name="candidates_action_schedule">Đặt lịch PV</string>
+    <string name="candidates_back_to_posts">Quay lại bài đăng</string>
+    <string name="search_keyword_hint">Từ khóa (kỹ năng, vị trí, tên)</string>
+    <string name="search_label_skills">Kỹ năng (cách nhau bởi dấu phẩy)</string>
+    <string name="search_label_position">Vị trí</string>
+    <string name="search_label_location">Địa điểm</string>
+    <string name="search_label_min_years">Số năm kinh nghiệm tối thiểu</string>
+    <string name="search_from_job">Lấy yêu cầu từ tin</string>
+    <string name="search_clear">Xóa bộ lọc</string>
+    <string name="search_result_count">%1$d CV phù hợp (chỉ CV cho phép nhà tuyển dụng xem)</string>
+    <string name="search_empty">Không tìm thấy CV phù hợp</string>
+
+    <!-- Chi tiết ứng viên (Figma "Nhà tuyển dụng - Chi tiết ứng viên") -->
+    <string name="applicant_title">Chi tiết ứng viên</string>
+    <string name="applicant_experience_years">%1$d năm kinh nghiệm</string>
+    <string name="applicant_applied_for">Ứng tuyển: %1$s</string>
+    <string name="applicant_section_skills">Kỹ năng</string>
+    <string name="applicant_section_objective">Mục tiêu nghề nghiệp</string>
+    <string name="applicant_section_education">Học vấn</string>
+    <string name="applicant_section_experience">Kinh nghiệm</string>
+    <string name="applicant_section_interviews">Lịch phỏng vấn</string>
+    <string name="applicant_section_note">Ghi chú tuyển dụng</string>
+    <string name="applicant_note_hint">Ghi chú nội bộ về ứng viên</string>
+    <string name="applicant_note_privacy">Chỉ nhà tuyển dụng thấy ghi chú này.</string>
+    <string name="applicant_note_saved">Đã lưu ghi chú</string>
+    <string name="applicant_edu_line">%1$s · %2$s\n%3$s - %4$s</string>
+    <string name="applicant_exp_line">%1$s · %2$s\n%3$s - %4$s</string>
+    <string name="applicant_current">nay</string>
+    <string name="applicant_interview_line">%1$s · %2$s · %3$s</string>
+    <string name="applicant_interview_scheduled">Đã hẹn</string>
+    <string name="applicant_interview_done">Đã phỏng vấn</string>
+    <string name="applicant_interview_cancelled">Đã hủy</string>
+    <string name="applicant_approve">Duyệt CV</string>
+    <string name="applicant_reject">Từ chối</string>
+    <string name="applicant_schedule">Đặt lịch phỏng vấn</string>
+    <string name="applicant_approved_toast">Đã duyệt CV, ứng viên nhận được thông báo</string>
+    <string name="applicant_rejected_toast">Đã từ chối hồ sơ</string>
+    <string name="applicant_reject_title">Từ chối hồ sơ</string>
+    <string name="applicant_reject_message">Từ chối hồ sơ của %1$s? Lịch phỏng vấn còn lại (nếu có) sẽ bị hủy.</string>
+    <string name="applicant_no_application">Ứng viên chưa ứng tuyển tin nào của bạn. Liên hệ qua email trong CV.</string>
+    <string name="applicant_missing">Hồ sơ không còn tồn tại</string>
+
+    <!-- Đặt lịch phỏng vấn -->
+    <string name="schedule_title">Đặt lịch phỏng vấn</string>
+    <string name="schedule_pick_date">Chọn ngày</string>
+    <string name="schedule_pick_time">Chọn giờ</string>
+    <string name="schedule_mode">Hình thức</string>
+    <string name="schedule_note_hint">Ghi chú (link họp, địa chỉ, người phỏng vấn…)</string>
+    <string name="schedule_confirm">Đặt lịch</string>
+    <string name="schedule_error_past">Giờ phỏng vấn phải ở tương lai</string>
+    <string name="schedule_done">Đã đặt lịch %1$s. Hai bên sẽ được nhắc trước %2$s.</string>
+    <string name="schedule_reminder_offsets">60 phút và 15 phút</string>
+
+    <!-- Lịch phỏng vấn (Figma "Nhà tuyển dụng - Lịch phỏng vấn") -->
+    <string name="calendar_title">Lịch phỏng vấn</string>
+    <string name="calendar_today">Hôm nay</string>
+    <string name="calendar_month">Tháng %1$d, %2$d</string>
+    <string name="calendar_week_range">%1$s - %2$s</string>
+    <string name="calendar_selected_day">%1$s</string>
+    <string name="calendar_day_count">%1$d lịch hẹn</string>
+    <string name="calendar_empty">Không có lịch phỏng vấn trong ngày</string>
+    <string name="calendar_cancel_title">Lịch phỏng vấn</string>
+    <string name="calendar_action_view">Xem hồ sơ</string>
+    <string name="calendar_action_done">Đã phỏng vấn</string>
+    <string name="calendar_action_cancel">Hủy lịch</string>
+    <string name="calendar_cancelled">Đã hủy lịch, ứng viên được thông báo</string>
+    <string-array name="calendar_weekdays">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+
+    <!-- Hồ sơ công ty (Figma "Nhà tuyển dụng - Hồ sơ công ty") -->
+    <string name="company_title">Hồ sơ công ty</string>
+    <string name="company_size_status">Đang tuyển dụng</string>
+    <string name="company_about">Giới thiệu</string>
+    <string name="company_contact">Thông tin liên hệ</string>
+    <string name="company_edit">Chỉnh sửa</string>
+    <string name="company_saved">Đã lưu hồ sơ công ty</string>
+    <string name="company_label_name">Tên công ty *</string>
+    <string name="company_label_industry">Lĩnh vực</string>
+    <string name="company_label_size">Quy mô</string>
+    <string name="company_label_description">Giới thiệu doanh nghiệp</string>
+    <string name="company_label_address">Địa chỉ</string>
+    <string name="company_label_contact">Người liên hệ</string>
+    <string name="company_label_email">Email</string>
+    <string name="company_label_phone">Số điện thoại</string>
+    <string name="company_label_website">Website</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header chung -->
+    <string name="auth_brand">worklink</string>
+    <string name="auth_login_subtitle">Đăng nhập để tiếp tục</string>
+    <string name="auth_tab_register">Đăng ký</string>
+    <string name="auth_tab_login">Đăng nhập</string>
+
+    <!-- Đăng nhập -->
+    <string name="auth_email_label">Email</string>
+    <string name="auth_email_hint">Nhập địa chỉ email</string>
+    <string name="auth_password_label">Mật khẩu</string>
+    <string name="auth_password_hint">••••••••</string>
+    <string name="auth_forgot_password">Quên mật khẩu?</string>
+    <string name="auth_remember_me">Ghi nhớ</string>
+    <string name="auth_login_button">Đăng nhập</string>
+    <string name="auth_no_account">Chưa có tài khoản?</string>
+    <string name="auth_link_register">Đăng ký</string>
+    <string name="auth_role_employer">Nhà tuyển dụng</string>
+    <string name="auth_role_admin">Admin</string>
+
+    <!-- Đăng ký -->
+    <string name="auth_register_email_hint">Email</string>
+    <string name="auth_register_password_hint">Mật khẩu</string>
+    <string name="auth_register_button">Đăng ký</string>
+    <string name="auth_terms_prefix">Bằng việc đăng ký, bạn đồng ý với</string>
+    <string name="auth_terms_link">điều khoản sử dụng</string>
+    <string name="auth_have_account">Đã có tài khoản?</string>
+    <string name="auth_link_login">Đăng nhập</string>
+
+    <!-- Kiểm tra dữ liệu / thông báo -->
+    <string name="auth_error_email_empty">Vui lòng nhập email</string>
+    <string name="auth_error_email_invalid">Email không hợp lệ</string>
+    <string name="auth_error_password_empty">Vui lòng nhập mật khẩu</string>
+    <string name="auth_error_password_short">Mật khẩu tối thiểu 6 ký tự</string>
+    <string name="auth_error_email_taken">Email này đã được đăng ký</string>
+    <string name="auth_feature_wip">Tính năng đang được xây dựng</string>
+    <string name="cd_show_password">Hiện mật khẩu</string>
+    <string name="cd_hide_password">Ẩn mật khẩu</string>
+
+    <!-- Đăng nhập thật (Room) -->
+    <string name="auth_error_invalid_credentials">Email hoặc mật khẩu không đúng</string>
+    <string name="auth_error_account_locked">Tài khoản đã bị khóa</string>
+</resources>

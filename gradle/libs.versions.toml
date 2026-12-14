@@ -8,6 +8,16 @@ appcompat = "1.8.0"
 material = "1.14.0"
 activityKtx = "1.13.0"
 constraintlayout = "2.2.2"
+# Room + KSP (nguồn kiểm chứng: xem BAO_CAO_GIAI_DOAN_C_D.md, mục "Phiên bản")
+room = "2.8.5"
+# KSP 2.3.x không còn gắn với số phiên bản Kotlin; 2.3.1+ mới hỗ trợ built-in Kotlin của AGP 9
+ksp = "2.3.13"
+# Đọc chữ trong PDF (giai đoạn D1)
+pdfboxAndroid = "2.0.27.0"
+# Lecture 7: Fragment Result API (setFragmentResult / setFragmentResultListener)
+fragmentKtx = "1.8.9"
+# Lecture 8: LiveData + observe(viewLifecycleOwner); asLiveData() đổi Flow của Room sang LiveData
+lifecycleLivedataKtx = "2.10.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -18,7 +28,14 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
+androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycleLivedataKtx" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 

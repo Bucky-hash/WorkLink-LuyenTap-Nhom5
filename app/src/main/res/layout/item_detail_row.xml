@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một dòng "Nhãn / Giá trị" (thẻ hồ sơ, hồ sơ công ty, chi tiết ứng viên). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="6dp">
+
+    <TextView
+        android:id="@+id/tv_detail_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/wl_text_secondary"
+        android:textSize="12sp"
+        tools:text="Số điện thoại" />
+
+    <TextView
+        android:id="@+id/tv_detail_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/wl_text_primary"
+        android:textSize="15sp"
+        tools:text="0912 345 678" />
+</LinearLayout>

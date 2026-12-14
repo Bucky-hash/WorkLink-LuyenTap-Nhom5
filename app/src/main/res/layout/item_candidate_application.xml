@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một hồ sơ đã ứng tuyển: tin, công ty, trạng thái, ngày gửi, lịch phỏng vấn (nếu có). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_candidate_card"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_application_job_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/candidate_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Lập trình viên Mobile (Flutter)" />
+
+        <TextView
+            android:id="@+id/tv_application_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textAppearance="@style/TextAppearance.Worklink.Employer.Status"
+            tools:background="@drawable/bg_status_badge_new"
+            tools:text="Đã gửi" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_application_company"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/candidate_text_secondary"
+        android:textSize="13sp"
+        tools:text="Công ty ABC · Hà Nội" />
+
+    <TextView
+        android:id="@+id/tv_application_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/candidate_text_hint"
+        android:textSize="12sp"
+        tools:text="Ứng tuyển 20/11/2026" />
+
+    <TextView
+        android:id="@+id/tv_application_interview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_status_badge_positive"
+        android:drawablePadding="6dp"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/wl_primary_dark"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:text="Phỏng vấn 09:00, 25/11/2026 · Trực tuyến"
+        tools:visibility="visible" />
+</LinearLayout>

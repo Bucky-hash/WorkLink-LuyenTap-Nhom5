@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Figma "Ứng viên - Hồ sơ cá nhân": tiêu đề, thẻ hồ sơ (avatar, tên, email, 3 dòng chi tiết),
+  "Quản lý CV của tôi" (chỉ Ứng viên), các nút Chỉnh sửa hồ sơ / Đổi mật khẩu / Đăng xuất.
+  Dùng chung cho 3 vai trò; phần không dùng được ẩn trong AccountFragment.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wl_bg_screen"
+    android:clipToPadding="false"
+    android:paddingBottom="88dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btn_account_back"
+                style="@style/Widget.Worklink.BackButton"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@string/cd_back"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/account_header_title"
+                android:textColor="@color/wl_text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/account_header_subtitle"
+            android:textAppearance="@style/TextAppearance.Worklink.Caption"
+            android:textSize="14sp" />
+
+        <!-- Thẻ hồ sơ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_employer_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="64dp"
+                    android:layout_height="64dp">
+
+                    <TextView
+                        android:id="@+id/tv_account_avatar"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_admin_user_avatar"
+                        android:gravity="center"
+                        android:textColor="@color/wl_primary_dark"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        tools:text="T" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/iv_account_avatar"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Worklink.Circle" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_account_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/wl_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        tools:text="Trương Văn Chiến" />
+
+                    <TextView
+                        android:id="@+id/tv_account_email"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/wl_text_secondary"
+                        android:textSize="14sp"
+                        tools:text="candidate@worklink.vn" />
+
+                    <TextView
+                        android:id="@+id/tv_account_role"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_status_badge_positive"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        android:textColor="@color/wl_primary_dark"
+                        android:textSize="12sp"
+                        tools:text="Ứng viên" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/ll_account_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Quản lý CV (chỉ Ứng viên) -->
+        <LinearLayout
+            android:id="@+id/ll_account_cv_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_employer_card"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/account_cv_section"
+                android:textColor="@color/wl_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/ll_account_cv_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_search_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_account_cv_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/wl_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="CV Lập trình viên Frontend" />
+
+                    <TextView
+                        android:id="@+id/tv_account_cv_meta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Worklink.Caption"
+                        tools:text="5 kỹ năng · Nhà tuyển dụng xem được" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_account_cv_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="6dp"
+                    android:text="@string/account_cv_delete"
+                    android:textColor="@color/wl_error"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_account_cv_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/account_cv_empty"
+                android:textAppearance="@style/TextAppearance.Worklink.Caption"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_account_cv"
+                style="@style/Widget.Worklink.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/account_cv_create"
+                app:icon="@drawable/ic_plus" />
+        </LinearLayout>
+
+        <!-- Thao tác -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_account_edit_profile"
+            style="@style/Widget.Worklink.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/account_edit_profile" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_account_change_password"
+            style="@style/Widget.Worklink.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/account_change_password" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_account_logout"
+            style="@style/Widget.Worklink.Button.Danger"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/account_logout" />
+    </LinearLayout>
+</ScrollView>

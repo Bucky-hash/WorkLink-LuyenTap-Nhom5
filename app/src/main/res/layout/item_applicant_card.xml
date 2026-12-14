@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ ứng viên (Figma "Applicant card"): trạng thái + mức khớp, avatar + tên + vị trí, tin ứng tuyển, 3 nút. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_employer_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_applicant_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:textAppearance="@style/TextAppearance.Worklink.Employer.Status"
+            android:textSize="11sp"
+            tools:background="@drawable/bg_status_badge_new"
+            tools:text="Mới" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tv_applicant_match"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/wl_primary_dark"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Khớp 85%" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/iv_applicant_avatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_employer_avatar"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_user"
+            app:tint="@color/wl_primary_dark" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_applicant_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/wl_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Nguyễn Thảo Linh" />
+
+            <TextView
+                android:id="@+id/tv_applicant_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/wl_text_secondary"
+                android:textSize="13sp"
+                tools:text="Lập trình Flutter · 3 năm kinh nghiệm" />
+
+            <TextView
+                android:id="@+id/tv_applicant_extra"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/wl_text_hint"
+                android:textSize="12sp"
+                tools:text="Ứng tuyển: Lập trình viên Flutter · 1 giờ trước" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_applicant_view"
+            style="@style/Widget.Worklink.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="@string/candidates_action_view"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_applicant_approve"
+            style="@style/Widget.Worklink.Button.Tonal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="@string/candidates_action_approve"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_applicant_schedule"
+            style="@style/Widget.Worklink.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:minHeight="38dp"
+            android:text="@string/candidates_action_schedule"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dashboard -->
+    <string name="admin_dashboard_title">Tổng quan quản trị</string>
+    <string name="admin_dashboard_greeting">Chào mừng trở lại, Admin!</string>
+
+    <!-- Thống kê -->
+    <string name="admin_statistics_title">Thống kê hệ thống</string>
+    <string name="admin_total_users">Tổng người dùng</string>
+    <string name="admin_total_jobs">Tổng việc làm</string>
+    <string name="admin_total_recruiters">Nhà tuyển dụng</string>
+    <string name="admin_active_jobs">Đang tuyển</string>
+
+    <!-- Hoạt động gần đây -->
+    <string name="admin_recent_activities">Hoạt động gần đây</string>
+    <string name="admin_activity_new_user">Trương Văn Chiến vừa đăng ký tài khoản</string>
+    <string name="admin_activity_new_job">Công ty ABC vừa đăng tin tuyển dụng</string>
+    <string name="admin_activity_new_user_desc">Nguyễn Minh Nghĩa vừa cập nhật hồ sơ</string>
+
+    <!-- Quản lý người dùng -->
+    <string name="admin_users_title">Quản lý người dùng</string>
+    <string name="admin_users_search_hint">Tìm kiếm tên hoặc email...</string>
+    <string name="admin_users_filter_all">Tất cả</string>
+    <string name="admin_users_filter_candidate">Ứng viên</string>
+    <string name="admin_users_filter_recruiter">Nhà tuyển dụng</string>
+    <string name="admin_users_role_candidate">Ứng viên</string>
+    <string name="admin_users_role_recruiter">Nhà tuyển dụng</string>
+    <string name="admin_users_empty">Không tìm thấy người dùng</string>
+    <string name="admin_users_role_admin">Quản trị</string>
+    <string name="admin_user_status_active">Hoạt động</string>
+    <string name="admin_user_status_locked">Đã khóa</string>
+
+
+    <!-- Duyệt tin tuyển dụng -->
+    <string name="admin_jobs_title">Duyệt tin tuyển dụng</string>
+    <string name="admin_jobs_search_hint">Tìm kiếm tin tuyển dụng...</string>
+
+    <!-- Bộ lọc trạng thái -->
+    <string name="admin_jobs_filter_all">Tất cả</string>
+    <string name="admin_jobs_filter_pending">Chờ duyệt</string>
+    <string name="admin_jobs_filter_approved">Đã duyệt</string>
+    <string name="admin_jobs_filter_rejected">Đã từ chối</string>
+
+    <!-- Thông tin tin tuyển dụng -->
+    <string name="admin_job_company">Công ty</string>
+    <string name="admin_job_position">Vị trí</string>
+    <string name="admin_job_location">Địa điểm</string>
+    <string name="admin_job_salary">Mức lương</string>
+    <string name="admin_job_status">Trạng thái</string>
+
+    <!-- Trạng thái -->
+    <string name="admin_job_status_pending">Chờ duyệt</string>
+    <string name="admin_job_status_approved">Đã duyệt</string>
+    <string name="admin_job_status_rejected">Đã từ chối</string>
+
+    <!-- Thao tác -->
+    <string name="admin_job_detail">Xem chi tiết</string>
+    <string name="admin_job_approve">Duyệt tin</string>
+    <string name="admin_job_reject">Từ chối</string>
+    <string name="admin_jobs_empty">Không tìm thấy tin tuyển dụng</string>
+
+    <!-- Dòng thông tin có tham số trong thẻ tin tuyển dụng -->
+    <string name="admin_labeled_value">%1$s: %2$s</string>
+    <string name="admin_job_posted_date">Ngày gửi: %1$s</string>
+    <string name="admin_job_type_value">Hình thức: %1$s</string>
+
+    <!-- Hộp thoại xác nhận Duyệt / Từ chối -->
+    <string name="admin_action_cancel">Hủy</string>
+    <string name="admin_job_approve_dialog_title">Duyệt tin tuyển dụng</string>
+    <string name="admin_job_approve_dialog_message">Duyệt tin “%1$s” và hiển thị cho ứng viên?</string>
+    <string name="admin_job_reject_dialog_title">Từ chối tin tuyển dụng</string>
+    <string name="admin_job_reject_dialog_message">Nhập lý do từ chối tin “%1$s”.</string>
+    <string name="admin_job_reject_reason_hint">Lý do từ chối</string>
+    <string name="admin_job_reject_reason_required">Vui lòng nhập lý do từ chối</string>
+    <string name="admin_job_approved_toast">Đã duyệt tin tuyển dụng</string>
+    <string name="admin_job_rejected_toast">Đã từ chối tin tuyển dụng</string>
+</resources>

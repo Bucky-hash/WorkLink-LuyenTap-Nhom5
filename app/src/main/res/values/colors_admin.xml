@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu riêng cho các màn Quản trị. Không sửa colors.xml dùng chung. -->
+<resources>
+    <color name="wl_admin_rejected_bg">#FDECEC</color>
+</resources>

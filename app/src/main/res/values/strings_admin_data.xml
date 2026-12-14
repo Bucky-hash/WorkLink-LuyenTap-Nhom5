@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Admin: lương lấy từ Room (đơn vị triệu đồng) -->
+    <string name="admin_job_salary_range">%1$d - %2$d triệu</string>
+    <string name="admin_job_salary_negotiable">Thỏa thuận</string>
+
+    <!-- Admin: khóa / mở khóa người dùng -->
+    <string name="admin_user_lock">Khóa</string>
+    <string name="admin_user_unlock">Mở khóa</string>
+    <string name="admin_user_lock_title">Khóa tài khoản</string>
+    <string name="admin_user_unlock_title">Mở khóa tài khoản</string>
+    <string name="admin_user_lock_message">Khóa tài khoản “%1$s”? Người này sẽ không đăng nhập được.</string>
+    <string name="admin_user_unlock_message">Mở khóa tài khoản “%1$s”?</string>
+    <string name="admin_user_locked_toast">Đã khóa tài khoản</string>
+    <string name="admin_user_unlocked_toast">Đã mở khóa tài khoản</string>
+</resources>

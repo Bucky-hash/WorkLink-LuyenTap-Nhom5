@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nhãn trạng thái (rejected): nền bo góc 6dp -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/wl_admin_rejected_bg" />
+    <corners android:radius="6dp" />
+</shape>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một buổi phỏng vấn (Figma "Buổi phỏng vấn"): giờ bên trái, ứng viên + tin + hình thức + trạng thái. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_employer_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/tv_interview_time"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/wl_primary_dark"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        tools:text="09:00" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_interview_candidate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/wl_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Nguyễn Thảo Linh" />
+
+        <TextView
+            android:id="@+id/tv_interview_job"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/wl_text_secondary"
+            android:textSize="13sp"
+            tools:text="Lập trình viên Mobile (Flutter)" />
+
+        <TextView
+            android:id="@+id/tv_interview_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/wl_text_hint"
+            android:textSize="12sp"
+            tools:text="Trực tuyến · Đã hẹn" />
+    </LinearLayout>
+</LinearLayout>

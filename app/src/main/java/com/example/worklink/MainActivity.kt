@@ -1,26 +1,33 @@
 package com.example.worklink
 
-import android.content.Intent
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
 import com.example.worklink.core.base.BaseActivity
-import com.example.worklink.ui.admin.AdminMainActivity
-import com.example.worklink.ui.candidate.CandidateMainActivity
-import com.example.worklink.ui.employer.EmployerMainActivity
+import com.example.worklink.ui.candidate.auth.LoginActivity
+import com.example.worklink.ui.candidate.auth.openMain
+import com.example.worklink.ui.common.mainActivityClass
+import com.example.worklink.ui.onboarding.OnboardingActivity
+import kotlinx.coroutines.launch
 
-/** TẠM THỜI: chọn vai trò để thử điều hướng. Thay bằng Giới thiệu / Đăng nhập khi các màn đó xong. */
+/**
+ * Cổng vào (launcher), không có giao diện:
+ *  - lần đầu mở app: màn Giới thiệu;
+ *  - có phiên đã ghi nhớ và tài khoản còn hoạt động: vào thẳng màn chính đúng vai trò;
+ *  - còn lại: Đăng nhập.
+ */
 class MainActivity : BaseActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        findViewById<android.view.View>(R.id.btn_candidate).setOnClickListener {
-            startActivity(Intent(this, CandidateMainActivity::class.java))
+        if (!appContainer.preferences.onboardingDone) {
+            startActivity(OnboardingActivity.newIntent(this))
+            finish()
+            return
         }
-        findViewById<android.view.View>(R.id.btn_employer).setOnClickListener {
-            startActivity(Intent(this, EmployerMainActivity::class.java))
-        }
-        findViewById<android.view.View>(R.id.btn_admin).setOnClickListener {
-            startActivity(Intent(this, AdminMainActivity::class.java))
+        lifecycleScope.launch {
+            val role = appContainer.authRepository.restoreSession()
+            openMain(role?.mainActivityClass() ?: LoginActivity::class.java)
+            finish()
         }
     }
 }

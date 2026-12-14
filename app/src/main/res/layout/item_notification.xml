@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một thông báo: chấm xanh khi chưa đọc, tiêu đề, nội dung, thời gian. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_employer_card"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp">
+
+        <ImageView
+            android:id="@+id/iv_notification_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_admin_user_avatar"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            android:src="@drawable/ic_bell"
+            app:tint="@color/wl_primary_dark" />
+
+        <View
+            android:id="@+id/v_notification_unread_dot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|end"
+            android:background="@drawable/bg_dot_primary" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_notification_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/wl_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Lịch phỏng vấn mới" />
+
+        <TextView
+            android:id="@+id/tv_notification_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/wl_text_secondary"
+            android:textSize="13sp"
+            tools:text="Công ty ABC mời bạn phỏng vấn vị trí Flutter lúc 09:00 25/11/2026." />
+
+        <TextView
+            android:id="@+id/tv_notification_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/wl_text_hint"
+            android:textSize="12sp"
+            tools:text="5 phút trước" />
+    </LinearLayout>
+</LinearLayout>

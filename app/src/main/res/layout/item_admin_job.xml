@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    android:background="@color/wl_surface"
+    android:elevation="2dp"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Tiêu đề -->
+    <TextView
+        android:id="@+id/tv_admin_job_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Lập trình viên Flutter"
+        android:textColor="@color/wl_text_primary"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Công ty -->
+    <TextView
+        android:id="@+id/tv_admin_job_company"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        tools:text="Công ty: Công ty ABC"
+        android:textColor="@color/wl_text_primary"
+        android:textSize="14sp" />
+
+    <!-- Ngày gửi -->
+    <TextView
+        android:id="@+id/tv_admin_job_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        tools:text="Ngày gửi: 21/10/2026"
+        android:textColor="@color/wl_text_secondary"
+        android:textSize="13sp" />
+
+    <!-- Địa điểm -->
+    <TextView
+        android:id="@+id/tv_admin_job_location"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        tools:text="Địa điểm: Hà Nội"
+        android:textColor="@color/wl_text_secondary"
+        android:textSize="13sp" />
+
+    <!-- Mức lương -->
+    <TextView
+        android:id="@+id/tv_admin_job_salary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        tools:text="Mức lương: 18 - 25 triệu"
+        android:textColor="@color/wl_text_secondary"
+        android:textSize="13sp" />
+
+    <!-- Hình thức làm việc -->
+    <TextView
+        android:id="@+id/tv_admin_job_type"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        tools:text="Hình thức: Toàn thời gian"
+        android:textColor="@color/wl_text_secondary"
+        android:textSize="13sp" />
+
+    <!-- Trạng thái -->
+    <TextView
+        android:id="@+id/tv_admin_job_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_admin_status_pending"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="5dp"
+        android:textColor="@color/wl_status_new_text"
+        tools:text="Chờ duyệt"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- Các nút thao tác -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_admin_job_detail"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="@string/admin_job_detail"
+            android:textAllCaps="false"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btn_admin_job_approve"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:backgroundTint="@color/wl_primary"
+            android:text="@string/admin_job_approve"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btn_admin_job_reject"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:backgroundTint="@color/wl_error"
+            android:text="@string/admin_job_reject"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+</LinearLayout>

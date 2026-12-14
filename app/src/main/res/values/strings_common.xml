@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi dùng chung giữa các module giao diện (ui/common, ui/notifications). -->
+<resources>
+    <!-- Thời gian tương đối -->
+    <string name="time_just_now">Vừa xong</string>
+    <string name="time_minutes_ago">%1$d phút trước</string>
+    <string name="time_hours_ago">%1$d giờ trước</string>
+    <string name="time_days_ago">%1$d ngày trước</string>
+    <string name="time_posted">Đăng %1$s</string>
+
+    <!-- Lương, địa điểm -->
+    <string name="salary_range_million">%1$d - %2$d triệu</string>
+    <string name="salary_from_million">Từ %1$d triệu</string>
+    <string name="salary_negotiable">Thỏa thuận</string>
+    <string name="location_remote_suffix">%1$s (Làm việc từ xa)</string>
+    <string name="match_percent">Phù hợp %1$d%%</string>
+
+    <!-- Định dạng ngày giờ -->
+    <string name="pattern_date">dd/MM/yyyy</string>
+    <string name="pattern_time">HH:mm</string>
+    <string name="pattern_date_time">HH:mm, dd/MM/yyyy</string>
+
+    <!-- Hộp thoại chung -->
+    <string name="common_cancel">Hủy</string>
+    <string name="common_ok">Đồng ý</string>
+    <string name="common_save">Lưu</string>
+    <string name="common_close">Đóng</string>
+    <string name="common_delete">Xóa</string>
+    <string name="common_not_updated">Chưa cập nhật</string>
+
+    <!-- Chat: chưa làm (giữ placeholder rõ ràng theo yêu cầu) -->
+    <string name="chat_wip">Chat đang phát triển. Hộp thư hiện chỉ hiển thị dữ liệu mẫu.</string>
+    <string name="chat_wip_banner">Tính năng chat đang phát triển – các cuộc trò chuyện dưới đây là dữ liệu mẫu.</string>
+
+    <!-- Quyền thông báo (Android 13+) -->
+    <string name="permission_notification_denied">Chưa cấp quyền thông báo: bạn vẫn xem nhắc lịch trong tab Thông báo.</string>
+
+    <!-- Thông báo (dùng chung 3 vai trò) -->
+    <string name="notifications_title">Thông báo</string>
+    <string name="notifications_unread_count">%1$d thông báo chưa đọc</string>
+    <string name="notifications_all_read">Bạn đã đọc hết thông báo</string>
+    <string name="notifications_mark_all_read">Đánh dấu đã đọc</string>
+    <string name="notifications_filter_all">Tất cả</string>
+    <string name="notifications_filter_unread">Chưa đọc</string>
+    <string name="notifications_group_today">Hôm nay</string>
+    <string name="notifications_group_yesterday">Hôm qua</string>
+    <string name="notifications_group_earlier">Trước đó</string>
+    <string name="notifications_empty">Chưa có thông báo nào</string>
+    <string name="notifications_empty_unread">Không còn thông báo chưa đọc</string>
+
+    <!-- Hộp thoại xem tin tuyển dụng (Admin "Xem chi tiết", Nhà tuyển dụng "Xem tin") -->
+    <string name="job_dialog_body">%1$s\n%2$s · %3$s\nMức lương: %4$s\nKỹ năng: %5$s\n\nMô tả:\n%6$s\n\nYêu cầu:\n%7$s</string>
+
+    <!-- Nút hành động của Snackbar (Lecture 5: Snackbar có nút Action, ví dụ Hoàn tác) -->
+    <string name="common_undo">HOÀN TÁC</string>
+</resources>

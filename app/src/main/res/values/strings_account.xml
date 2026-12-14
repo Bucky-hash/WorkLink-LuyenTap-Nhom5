@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_logout">Đăng xuất</string>
+    <string name="account_logout_title">Đăng xuất</string>
+    <string name="account_logout_message">Bạn có chắc muốn đăng xuất khỏi tài khoản này?</string>
+    <string name="account_cancel">Hủy</string>
+    <string name="account_title">Tài khoản</string>
+
+    <!-- Figma "Ứng viên - Hồ sơ cá nhân" -->
+    <string name="account_header_title">Tài khoản cá nhân</string>
+    <string name="account_header_subtitle">Quản lý hồ sơ, CV và cài đặt cá nhân</string>
+    <string name="account_detail_phone">Số điện thoại</string>
+    <string name="account_detail_address">Địa chỉ</string>
+    <string name="account_detail_position">Vị trí mong muốn</string>
+    <string name="account_detail_company">Công ty</string>
+    <string name="account_cv_section">Quản lý CV của tôi</string>
+    <string name="account_cv_empty">Bạn chưa có CV nào</string>
+    <string name="account_cv_meta">%1$s · %2$s</string>
+    <string name="account_cv_public">Nhà tuyển dụng xem được</string>
+    <string name="account_cv_draft">Bản nháp</string>
+    <string name="account_cv_create">Tạo CV</string>
+    <string name="account_cv_edit">Chỉnh sửa CV</string>
+    <string name="account_cv_delete">Xóa</string>
+    <string name="account_cv_delete_title">Xóa CV</string>
+    <string name="account_cv_delete_message">Xóa CV “%1$s”? Các hồ sơ đã nộp bằng CV này cũng bị xóa.</string>
+    <string name="account_cv_deleted">Đã xóa CV</string>
+    <string name="account_edit_profile">Chỉnh sửa hồ sơ</string>
+    <string name="account_change_password">Đổi mật khẩu</string>
+
+    <!-- Đổi mật khẩu -->
+    <string name="account_password_current">Mật khẩu hiện tại</string>
+    <string name="account_password_new">Mật khẩu mới</string>
+    <string name="account_password_confirm">Nhập lại mật khẩu mới</string>
+    <string name="account_password_mismatch">Mật khẩu nhập lại không khớp</string>
+    <string name="account_password_changed">Đã đổi mật khẩu</string>
+    <string name="account_error_wrong_password">Mật khẩu hiện tại không đúng</string>
+</resources>

@@ -20,4 +20,9 @@
     <item name="tab_admin_review" type="id" />
     <item name="tab_admin_notifications" type="id" />
     <item name="tab_admin_account" type="id" />
+
+    <!-- Khung chứa Fragment của các màn mở riêng -->
+    <item name="notifications_container" type="id" />
+    <item name="account_container" type="id" />
+    <item name="job_applicants_container" type="id" />
 </resources>

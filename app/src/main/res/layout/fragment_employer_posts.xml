@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Nhà tuyển dụng - Quản lý bài đăng": tiêu đề + nút Đăng tin, bộ lọc trạng thái, tìm kiếm, thẻ bài đăng. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wl_bg_screen"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/posts_label"
+        android:textColor="@color/wl_employer_text_muted"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/posts_title"
+            android:textAppearance="@style/TextAppearance.Worklink.Title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_posts_create"
+            style="@style/Widget.Worklink.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/posts_create"
+            app:backgroundTint="@color/wl_primary_dark"
+            app:icon="@drawable/ic_plus" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tv_posts_filter_all"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                
+                android:background="@drawable/bg_admin_filter_chip"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/posts_filter_all"
+                android:textColor="@color/wl_admin_filter_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tv_posts_filter_active"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_admin_filter_chip"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/posts_filter_active"
+                android:textColor="@color/wl_admin_filter_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tv_posts_filter_pending"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_admin_filter_chip"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/posts_filter_pending"
+                android:textColor="@color/wl_admin_filter_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tv_posts_filter_rejected"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_admin_filter_chip"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/posts_filter_rejected"
+                android:textColor="@color/wl_admin_filter_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <EditText
+        android:id="@+id/et_posts_search"
+        style="@style/Widget.Worklink.SearchField"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="12dp"
+        android:hint="@string/posts_search_hint"
+        android:importantForAutofill="no" />
+
+    <TextView
+        android:id="@+id/tv_posts_count"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textAppearance="@style/TextAppearance.Worklink.Caption"
+        tools:text="3 bài đăng" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_posts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="88dp"
+            tools:listitem="@layout/item_employer_post" />
+
+        <TextView
+            android:id="@+id/tv_posts_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/posts_empty"
+            android:textColor="@color/wl_text_secondary"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

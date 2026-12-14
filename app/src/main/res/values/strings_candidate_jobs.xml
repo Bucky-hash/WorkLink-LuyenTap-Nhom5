@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ứng viên: Khám phá (dữ liệu Room), Chi tiết + Ứng tuyển, Đã lưu, Đã ứng tuyển, Giới thiệu. -->
+<resources>
+    <!-- Khám phá -->
+    <string name="candidate_recommend_by_cv">Xếp theo mức phù hợp với CV của bạn</string>
+    <string name="candidate_recommend_by_filter">Chưa có CV: đang lọc theo các chip phía trên. Tạo CV để nhận gợi ý phù hợp.</string>
+    <string name="candidate_jobs_empty">Không có việc làm phù hợp</string>
+    <string name="candidate_region_default">Đà Nẵng</string>
+
+    <!-- Chi tiết + Ứng tuyển -->
+    <string name="apply_error_job_missing">Tin tuyển dụng không còn tồn tại</string>
+    <string name="candidate_job_missing">Tin tuyển dụng không còn hiển thị</string>
+    <string name="candidate_apply_choose_cv">Chọn CV để ứng tuyển</string>
+    <string name="candidate_apply_confirm">Ứng tuyển</string>
+    <string name="candidate_apply_no_cv_title">Bạn chưa có CV</string>
+    <string name="candidate_apply_no_cv_message">Hãy tạo CV trước khi ứng tuyển. Bạn có thể tải CV (PDF, DOCX) lên để điền nhanh.</string>
+    <string name="candidate_apply_create_cv">Tạo CV</string>
+    <string name="candidate_apply_success">Đã ứng tuyển “%1$s”</string>
+    <string name="candidate_apply_done">Đã ứng tuyển · %1$s</string>
+    <string name="candidate_detail_summary">Mức lương: %1$s\nHình thức: %2$s\nSố lượng: %3$d\nHạn nộp: %4$s</string>
+    <string name="candidate_detail_skills">Kỹ năng yêu cầu: %1$s</string>
+    <string name="candidate_detail_benefits">Quyền lợi:\n%1$s</string>
+    <string name="candidate_detail_no_deadline">Không giới hạn</string>
+    <string name="candidate_detail_match">Phù hợp %1$d%% với CV của bạn</string>
+
+    <!-- Đã lưu -->
+    <string name="candidate_saved_title">Công việc đã lưu</string>
+    <string name="candidate_saved_count">%1$d việc làm đã lưu</string>
+    <string name="candidate_saved_empty">Bạn chưa lưu việc làm nào. Bấm biểu tượng dấu trang ở tin để lưu.</string>
+
+    <!-- Đã ứng tuyển -->
+    <string name="candidate_applied_title">Việc đã ứng tuyển</string>
+    <string name="candidate_applied_count">%1$d hồ sơ đã gửi</string>
+    <string name="candidate_applied_empty">Bạn chưa ứng tuyển việc nào.</string>
+    <string name="candidate_applied_date">Ứng tuyển %1$s</string>
+    <string name="candidate_applied_interview">Phỏng vấn %1$s · %2$s</string>
+    <string name="candidate_status_new">Đã gửi</string>
+
+    <!-- Giới thiệu (Figma "Ứng viên - Giới thiệu 1, 2, 3") -->
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_brand_work">work</string>
+    <string name="onboarding_brand_link">link</string>
+    <string name="onboarding_step">Bước %1$d</string>
+    <string name="onboarding_page1">Tìm việc từ những trang tuyển dụng phổ biến nhất</string>
+    <string name="onboarding_page2">Theo dõi mọi hồ sơ ứng tuyển, dễ dàng quản lý từng bước.</string>
+    <string name="onboarding_page3">Bắt đầu ứng tuyển và tìm việc cùng worklink!</string>
+    <string name="onboarding_sources">indeed · Monster · LinkedIn · glassdoor · AngelList</string>
+    <string name="onboarding_continue">Tiếp tục</string>
+    <string name="onboarding_back">Quay lại</string>
+    <string name="onboarding_register">Tạo tài khoản</string>
+    <string name="onboarding_or">hoặc</string>
+    <string name="onboarding_login">Đăng nhập</string>
+</resources>
