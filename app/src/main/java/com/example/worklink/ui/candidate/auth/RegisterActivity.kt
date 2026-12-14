@@ -7,6 +7,11 @@ import com.example.worklink.R
 import com.example.worklink.core.base.BaseActivity
 import com.example.worklink.core.ext.hideKeyboard
 import com.example.worklink.core.ext.toast
+import androidx.lifecycle.lifecycleScope
+import com.example.worklink.appContainer
+import com.example.worklink.data.repository.AuthRepository
+import com.example.worklink.data.repository.AuthResult
+import kotlinx.coroutines.launch
 import com.example.worklink.ui.candidate.cv.CreateCvActivity
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -14,8 +19,7 @@ import com.google.android.material.textfield.TextInputLayout
 /** Ứng viên - Đăng ký (Figma "Ứng viên - Đăng ký"): Email, Mật khẩu, điều khoản. */
 class RegisterActivity : BaseActivity() {
 
-    // DỮ LIỆU GIẢ: đổi sang repository thật khi có backend.
-    private val repository: AuthRepository = FakeAuthRepository()
+    private val repository: AuthRepository by lazy { appContainer.authRepository }
 
     private lateinit var emailLayout: TextInputLayout
     private lateinit var passwordLayout: TextInputLayout
@@ -66,10 +70,16 @@ class RegisterActivity : BaseActivity() {
 
         passwordInput.hideKeyboard()
 
-        when (val result = repository.register(email, password)) {
-            // Đăng ký xong thì sang Tạo CV; Lưu CV mới vào màn chính của Ứng viên.
-            is AuthResult.Success -> switchTo(CreateCvActivity::class.java)
-            is AuthResult.Failure -> emailLayout.error = getString(result.messageRes)
+        val registerButton = findViewById<View>(R.id.btn_register)
+        registerButton.isEnabled = false
+        lifecycleScope.launch {
+            val result = repository.register(email, password)
+            registerButton.isEnabled = true
+            when (result) {
+                // Đăng ký xong thì sang Tạo CV; Lưu CV mới vào màn chính của Ứng viên.
+                is AuthResult.Success -> switchTo(CreateCvActivity::class.java)
+                is AuthResult.Failure -> emailLayout.error = getString(result.messageRes)
+            }
         }
     }
 }

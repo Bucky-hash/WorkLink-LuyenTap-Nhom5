@@ -35,7 +35,9 @@
             android:layout_height="28dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/candidate_cd_bookmark"
-            android:src="@android:drawable/btn_star_big_off" />
+            android:padding="4dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_bookmark" />
     </LinearLayout>
 
     <TextView

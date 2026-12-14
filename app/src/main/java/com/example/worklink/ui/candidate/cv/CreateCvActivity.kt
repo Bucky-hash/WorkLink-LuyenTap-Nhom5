@@ -8,6 +8,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,19 @@ import com.example.worklink.core.ext.dp
 import com.example.worklink.core.ext.hideKeyboard
 import com.example.worklink.core.ext.toast
 import com.example.worklink.core.ui.ChatFab
+import androidx.lifecycle.lifecycleScope
+import com.example.worklink.appContainer
+import com.example.worklink.data.model.CvDraft
+import com.example.worklink.data.model.CvEducation
+import com.example.worklink.data.model.CvExperience
+import com.example.worklink.data.cvparse.CvFileReader
+import com.example.worklink.data.cvparse.CvTextParser
+import com.example.worklink.data.model.CvResult
+import com.example.worklink.data.repository.CvRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import com.example.worklink.ui.candidate.CandidateMainActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -29,8 +43,7 @@ import com.google.android.material.imageview.ShapeableImageView
 /** Ứng viên - Tạo CV (Figma "Ứng viên - Tạo CV"). Màn riêng, không nằm trong tab. */
 class CreateCvActivity : BaseActivity() {
 
-    // DỮ LIỆU GIẢ: đổi sang repository thật khi có backend.
-    private val repository: CvRepository = FakeCvRepository()
+    private val repository: CvRepository by lazy { appContainer.cvRepository }
 
     private lateinit var scroll: ScrollView
     private lateinit var avatar: ShapeableImageView
@@ -62,13 +75,19 @@ class CreateCvActivity : BaseActivity() {
             if (uri != null) onImagePicked(uri)
         }
 
+    /** D1: chọn file CV (PDF / DOCX) để tự điền form. */
+    private val pickCvFile =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) confirmFillFromCv(uri)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_cv)
 
         bindViews()
         bindActions()
-        bindDraft(repository.initialDraft())
+        lifecycleScope.launch { bindDraft(repository.initialDraft()) }
     }
 
     // ---------------------------------------------------------------- khởi tạo
@@ -109,6 +128,9 @@ class CreateCvActivity : BaseActivity() {
         }
 
         findViewById<View>(R.id.cv_change_photo).setOnClickListener { pickImage.launch("image/*") }
+        findViewById<View>(R.id.btn_cv_upload).setOnClickListener {
+            pickCvFile.launch(CvFileReader.SUPPORTED_MIME_TYPES)
+        }
         fullName.editText.doAfterTextChanged { updateInitials() }
 
         birth.onActionClick = { pickDate(birth, CvDates.FULL_DATE, R.string.cv_pick_birth) }
@@ -150,10 +172,7 @@ class CreateCvActivity : BaseActivity() {
         objective.text = draft.careerObjective
 
         avatarUri = draft.avatarUri
-        draft.avatarUri?.let {
-            avatar.setImageURI(Uri.parse(it))
-            avatarInitials.visibility = View.GONE
-        }
+        showAvatar(draft.avatarUri)
         updateInitials()
 
         educationContainer.removeAllViews()
@@ -189,9 +208,12 @@ class CreateCvActivity : BaseActivity() {
 
     private fun saveDraft() {
         currentFocus?.hideKeyboard()
-        when (val result = repository.saveDraft(collectDraft())) {
-            is CvResult.Success -> toast(R.string.cv_saved_draft)
-            is CvResult.Failure -> toast(result.messageRes)
+        val draft = collectDraft()
+        lifecycleScope.launch {
+            when (val result = repository.saveDraft(draft)) {
+                is CvResult.Success -> toast(R.string.cv_saved_draft)
+                is CvResult.Failure -> toast(result.messageRes)
+            }
         }
     }
 
@@ -202,15 +224,22 @@ class CreateCvActivity : BaseActivity() {
             scrollTo(firstInvalid)
             return
         }
-        when (val result = repository.saveCv(collectDraft())) {
-            is CvResult.Success -> {
-                toast(R.string.cv_saved)
-                startActivity(
-                    Intent(this, CandidateMainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                )
+        val draft = collectDraft()
+        lifecycleScope.launch {
+            when (val result = repository.saveCv(draft)) {
+                is CvResult.Success -> {
+                    toast(R.string.cv_saved)
+                    if (intent.getBooleanExtra(EXTRA_FINISH_ON_SAVE, false)) {
+                        finish()
+                        return@launch
+                    }
+                    startActivity(
+                        Intent(this@CreateCvActivity, CandidateMainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    )
+                }
+                is CvResult.Failure -> toast(result.messageRes)
             }
-            is CvResult.Failure -> toast(result.messageRes)
         }
     }
 
@@ -225,24 +254,48 @@ class CreateCvActivity : BaseActivity() {
             if (error != null && first == null) first = field
         }
 
+        fun fail(field: CvField, messageRes: Int) {
+            field.setError(getString(messageRes))
+            if (first == null) first = field
+        }
+
         check(cvName)
         check(fullName)
+        // Ngày sinh (không bắt buộc) không được ở tương lai.
+        CvDates.parse(birth.text, CvDates.FULL_DATE)?.let { millis ->
+            if (millis > CvDates.todayUtcMillis()) fail(birth, R.string.cv_error_birth_future)
+        }
         check(email) { value ->
             if (Patterns.EMAIL_ADDRESS.matcher(value).matches()) null else R.string.auth_error_email_invalid
         }
         check(phone) { value ->
             if (value.count { it.isDigit() } in 9..15) null else R.string.cv_error_phone_invalid
         }
+        // Website (nếu có) phải là URL hợp lệ.
+        if (website.text.isNotEmpty() && !Patterns.WEB_URL.matcher(website.text).matches()) {
+            fail(website, R.string.cv_error_website_invalid)
+        }
         check(position)
         educationEntries.forEach {
             check(it.school)
             check(it.major)
+            if (isEndBeforeStart(it.start.text, it.end.text)) fail(it.end, R.string.cv_error_end_before_start)
         }
         experienceEntries.forEach {
             check(it.company)
             check(it.position)
+            if (!it.current.isChecked && isEndBeforeStart(it.start.text, it.end.text)) {
+                fail(it.end, R.string.cv_error_end_before_start)
+            }
         }
         return first
+    }
+
+    /** Cả hai ô đều có tháng/năm hợp lệ và kết thúc < bắt đầu. Thiếu một ô thì không báo lỗi. */
+    private fun isEndBeforeStart(start: String, end: String): Boolean {
+        val startMillis = CvDates.parse(start, CvDates.MONTH_YEAR) ?: return false
+        val endMillis = CvDates.parse(end, CvDates.MONTH_YEAR) ?: return false
+        return endMillis < startMillis
     }
 
     private fun scrollTo(target: View) {
@@ -258,6 +311,10 @@ class CreateCvActivity : BaseActivity() {
 
     // ---------------------------------------------------------------- ảnh đại diện
 
+    /**
+     * A8: URI của GetContent chỉ dùng được tạm thời (mất quyền khi app bị kill), nên chép ảnh vào
+     * filesDir/avatars và lưu đường dẫn file.
+     */
     private fun onImagePicked(uri: Uri) {
         val type = contentResolver.getType(uri)
         if (type != "image/jpeg" && type != "image/png") {
@@ -269,9 +326,80 @@ class CreateCvActivity : BaseActivity() {
             toast(R.string.cv_error_photo_size)
             return
         }
-        avatarUri = uri.toString()
-        avatar.setImageURI(uri)
-        avatarInitials.visibility = View.GONE
+        val extension = if (type == "image/png") "png" else "jpg"
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                try {
+                    val dir = File(filesDir, AVATAR_DIR).apply { mkdirs() }
+                    val target = File(dir, "avatar_${System.currentTimeMillis()}.$extension")
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        target.outputStream().use { output -> input.copyTo(output) }
+                    } ?: return@withContext null
+                    // Xóa ảnh cũ do màn này chép vào trước đó.
+                    avatarUri?.let { old -> File(old).takeIf { it.parentFile == dir && it != target }?.delete() }
+                    target.absolutePath
+                } catch (e: java.io.IOException) {
+                    null
+                }
+            }
+            if (saved == null) {
+                toast(R.string.cv_error_photo_copy)
+            } else {
+                avatarUri = saved
+                showAvatar(saved)
+            }
+        }
+    }
+
+    /** Hiện ảnh từ đường dẫn file (bản mới) hoặc URI (dữ liệu cũ). Không có / mất file thì hiện chữ viết tắt. */
+    private fun showAvatar(pathOrUri: String?) {
+        val uri = when {
+            pathOrUri.isNullOrEmpty() -> null
+            pathOrUri.startsWith("/") -> File(pathOrUri).takeIf { it.exists() }?.let { Uri.fromFile(it) }
+            else -> Uri.parse(pathOrUri)
+        }
+        if (uri == null) {
+            avatar.setImageDrawable(null)
+            avatarInitials.visibility = View.VISIBLE
+        } else {
+            avatar.setImageURI(uri)
+            avatarInitials.visibility = View.GONE
+        }
+    }
+
+    // ---------------------------------------------------------------- D1: tải CV lên, tự điền form
+
+    private fun confirmFillFromCv(uri: Uri) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.cv_upload_confirm_title)
+            .setMessage(R.string.cv_upload_confirm_message)
+            .setNegativeButton(R.string.cv_upload_cancel, null)
+            .setPositiveButton(R.string.cv_upload_confirm_ok) { _, _ -> fillFromCv(uri) }
+            .show()
+    }
+
+    private fun fillFromCv(uri: Uri) {
+        val progress = findViewById<ProgressBar>(R.id.pb_cv_upload)
+        val button = findViewById<View>(R.id.btn_cv_upload)
+        progress.visibility = View.VISIBLE
+        button.isEnabled = false
+        lifecycleScope.launch {
+            val result = CvFileReader(this@CreateCvActivity).read(uri)
+            progress.visibility = View.GONE
+            button.isEnabled = true
+            when (result) {
+                is CvFileReader.Result.Text -> {
+                    val parsed = withContext(Dispatchers.Default) { CvTextParser.parse(result.text) }
+                    // Giữ ảnh đại diện và tên CV đang có nếu CV không cho thông tin đó.
+                    bindDraft(parsed.copy(avatarUri = avatarUri, title = parsed.title.ifEmpty { cvName.text }))
+                    toast(R.string.cv_upload_done)
+                    scroll.smoothScrollTo(0, 0)
+                }
+                CvFileReader.Result.Scanned -> toast(R.string.cv_upload_scanned)
+                CvFileReader.Result.Unsupported -> toast(R.string.cv_upload_unsupported)
+                CvFileReader.Result.Failed -> toast(R.string.cv_upload_failed)
+            }
+        }
     }
 
     /** Chữ viết tắt: chữ cái đầu của tối đa 3 từ trong họ tên (Trương Văn Chiến -> TVC). */
@@ -418,8 +546,17 @@ class CreateCvActivity : BaseActivity() {
         skillGroup.addView(chip)
     }
 
-    private companion object {
-        const val MAX_PHOTO_BYTES = 5L * 1024 * 1024
-        const val TAG_DATE_PICKER = "cv_date_picker"
+    companion object {
+        private const val MAX_PHOTO_BYTES = 5L * 1024 * 1024
+        private const val TAG_DATE_PICKER = "cv_date_picker"
+        private const val AVATAR_DIR = "avatars"
+        private const val EXTRA_FINISH_ON_SAVE = "finish_on_save"
+
+        /**
+         * Mở từ màn khác (Tài khoản, Chi tiết việc làm): lưu xong thì đóng màn, quay lại màn trước.
+         * Luồng Đăng ký mở không kèm cờ này: lưu xong vào màn chính của Ứng viên.
+         */
+        fun newIntent(context: android.content.Context) =
+            Intent(context, CreateCvActivity::class.java).putExtra(EXTRA_FINISH_ON_SAVE, true)
     }
 }

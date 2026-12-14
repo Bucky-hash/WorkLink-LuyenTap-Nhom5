@@ -124,7 +124,9 @@
                     android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/candidate_cd_bookmark"
-                    android:src="@android:drawable/btn_star_big_off" />
+                    android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_bookmark" />
             </LinearLayout>
 
             <!-- Địa điểm & hình thức làm việc -->

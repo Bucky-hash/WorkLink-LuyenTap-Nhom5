@@ -1,179 +1,147 @@
 package com.example.worklink.ui.candidate
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.core.widget.NestedScrollView
-import androidx.fragment.app.Fragment
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.worklink.R
-import com.example.worklink.data.mock.CandidateJobItem
-import com.example.worklink.data.mock.CandidateJobMockData
+import com.example.worklink.appContainer
+import com.example.worklink.core.base.BaseFragment
+import com.example.worklink.core.ext.simpleViewModelFactory
+import kotlinx.coroutines.launch
 
-class CandidateExploreFragment : Fragment() {
+/**
+ * Tab Khám phá của Ứng viên, đọc tin đã duyệt từ Room qua [CandidateExploreViewModel].
+ *  - "Đề xuất cho bạn": có CV thì xếp theo điểm phù hợp (D3), chưa có CV thì theo bộ lọc chip.
+ *  - Ba chip bật/tắt độc lập, cùng áp dụng (AND) với ô tìm kiếm:
+ *    Lập trình (category) · Địa điểm (vùng của CV, mặc định Đà Nẵng) · Làm việc từ xa (isRemote).
+ * Bấm một việc thì mở [CandidateJobDetailActivity] (không thay Fragment trong khung tab).
+ */
+class CandidateExploreFragment : BaseFragment(R.layout.fragment_candidate_explore) {
 
-    private lateinit var rvRecommended: RecyclerView
-    private lateinit var rvLatest: RecyclerView
-
-    private var selectedCategory: String = "Lập trình"
-    private var onlyRemote: Boolean = false
-    private var currentKeyword: String = ""
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.activity_candidate_explore, container, false)
+    private val viewModel by lazy {
+        val container = requireContext().appContainer
+        val region = getString(R.string.candidate_region_default)
+        val programming = getString(R.string.job_category_programming)
+        ViewModelProvider(
+            this,
+            simpleViewModelFactory {
+                CandidateExploreViewModel(container.jobRepository, container.cvRepository, region, programming)
+            }
+        )[CandidateExploreViewModel::class.java]
     }
+
+    private lateinit var recommendedAdapter: CandidateJobAdapter
+    private lateinit var latestAdapter: CandidateJobAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Tự động ẩn thanh điều hướng dưới của layout Activity để tránh trùng với BaseHostActivity
-        (view as? ViewGroup)?.let { rootGroup ->
-            if (rootGroup.childCount > 1) {
-                val lastChild = rootGroup.getChildAt(rootGroup.childCount - 1)
-                if (lastChild is ViewGroup &&
-                    lastChild !is NestedScrollView &&
-                    lastChild !is ScrollView
-                ) {
-                    lastChild.visibility = View.GONE
-                }
+        recommendedAdapter = CandidateJobAdapter(
+            isHorizontalCard = true,
+            onJobClick = ::openJobDetail,
+            onBookmarkClick = ::toggleSaveJob
+        )
+        latestAdapter = CandidateJobAdapter(
+            isHorizontalCard = false,
+            onJobClick = ::openJobDetail,
+            onBookmarkClick = ::toggleSaveJob
+        )
+
+        view.findViewById<RecyclerView>(R.id.rv_candidate_recommended_jobs).apply {
+            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            adapter = recommendedAdapter
+        }
+        view.findViewById<RecyclerView>(R.id.rv_candidate_latest_jobs).apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = latestAdapter
+        }
+
+        // Ô tìm kiếm: hệ thống tự khôi phục chữ khi xoay; ViewModel nhận lại cùng giá trị nên không lặp.
+        view.findViewById<EditText>(R.id.et_candidate_search).doAfterTextChanged {
+            viewModel.setKeyword(it?.toString().orEmpty())
+        }
+        view.findViewById<View>(R.id.chip_candidate_programming).setOnClickListener { viewModel.toggleProgramming() }
+        view.findViewById<View>(R.id.chip_candidate_location).setOnClickListener { viewModel.toggleRegion() }
+        view.findViewById<View>(R.id.chip_candidate_remote).setOnClickListener { viewModel.toggleRemote() }
+
+        // Các nút chưa có màn đích.
+        view.findViewById<View>(R.id.btn_candidate_filter_settings).setOnClickListener {
+            notReady(getString(R.string.candidate_cd_filter))
+        }
+        view.findViewById<View>(R.id.tv_candidate_recommended_see_all).setOnClickListener {
+            notReady(getString(R.string.candidate_section_recommended))
+        }
+        view.findViewById<View>(R.id.tv_candidate_latest_see_all).setOnClickListener {
+            notReady(getString(R.string.candidate_section_latest))
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(view, it) }
             }
         }
-
-        rvRecommended = view.findViewById(R.id.rv_candidate_recommended_jobs)
-        rvLatest = view.findViewById(R.id.rv_candidate_latest_jobs)
-
-        rvRecommended.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        rvLatest.layoutManager = LinearLayoutManager(requireContext())
-
-        setupSearchAndFilters(view)
-        applyFilter()
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Lời chào: tên trong CV, chưa có CV thì tên tài khoản.
+            val user = requireContext().appContainer.authRepository.currentUser()
+            val name = viewModel.state.value.displayName.ifEmpty { user?.name.orEmpty() }
+            if (name.isNotEmpty()) view.findViewById<TextView>(R.id.tv_candidate_user_name).text = name
+        }
     }
 
-    private fun setupSearchAndFilters(root: View) {
-        val etSearch = root.findViewById<EditText>(R.id.et_candidate_search)
-        val chipProgramming = root.findViewById<TextView>(R.id.chip_candidate_programming)
-        val chipLocation = root.findViewById<TextView>(R.id.chip_candidate_location)
-        val chipRemote = root.findViewById<TextView>(R.id.chip_candidate_remote)
+    private fun render(root: View, state: ExploreState) {
+        val context = requireContext()
+        applyChipState(root.findViewById(R.id.chip_candidate_programming), state.filter.onlyProgramming)
+        applyChipState(root.findViewById(R.id.chip_candidate_location), state.filter.onlyRegion)
+        applyChipState(root.findViewById(R.id.chip_candidate_remote), state.filter.onlyRemote)
 
-        etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                currentKeyword = s?.toString()?.trim().orEmpty()
-                applyFilter()
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
-
-        chipProgramming.setOnClickListener {
-            selectedCategory = if (selectedCategory == "Lập trình") "" else "Lập trình"
-            updateChipStyles(chipProgramming, chipLocation, chipRemote)
-            applyFilter()
+        root.findViewById<TextView>(R.id.tv_candidate_recommended_hint).setText(
+            if (state.recommendedByCv) R.string.candidate_recommend_by_cv else R.string.candidate_recommend_by_filter
+        )
+        if (state.displayName.isNotEmpty()) {
+            root.findViewById<TextView>(R.id.tv_candidate_user_name).text = state.displayName
         }
 
-        chipLocation.setOnClickListener {
-            selectedCategory = if (selectedCategory == "Đà Nẵng") "" else "Đà Nẵng"
-            updateChipStyles(chipProgramming, chipLocation, chipRemote)
-            applyFilter()
+        val recommended = state.recommended.map {
+            it.job.toCandidateItem(context, it.job.id in state.savedIds, it.score)
         }
-
-        chipRemote.setOnClickListener {
-            onlyRemote = !onlyRemote
-            updateChipStyles(chipProgramming, chipLocation, chipRemote)
-            applyFilter()
-        }
-
-        updateChipStyles(chipProgramming, chipLocation, chipRemote)
-    }
-
-    private fun updateChipStyles(
-        chipProgramming: TextView,
-        chipLocation: TextView,
-        chipRemote: TextView
-    ) {
-        applyChipState(chipProgramming, selectedCategory == "Lập trình")
-        applyChipState(chipLocation, selectedCategory == "Đà Nẵng")
-        applyChipState(chipRemote, onlyRemote)
+        val latest = state.latest.map { it.toCandidateItem(context, it.id in state.savedIds) }
+        recommendedAdapter.submitList(recommended)
+        latestAdapter.submitList(latest)
+        root.findViewById<View>(R.id.tv_candidate_recommended_empty).isVisible = recommended.isEmpty()
+        root.findViewById<View>(R.id.tv_candidate_latest_empty).isVisible = latest.isEmpty()
     }
 
     private fun applyChipState(chip: TextView, isSelected: Boolean) {
-        val bgRes = if (isSelected) {
-            R.drawable.bg_candidate_chip_selected
-        } else {
-            R.drawable.bg_candidate_chip_normal
-        }
-        val textColorRes = if (isSelected) {
-            R.color.candidate_bg_white
-        } else {
-            R.color.candidate_text_primary
-        }
-        chip.setBackgroundResource(bgRes)
-        chip.setTextColor(ContextCompat.getColor(requireContext(), textColorRes))
-    }
-
-    private fun applyFilter() {
-        val recommended = CandidateJobMockData.getRecommendedJobs().filter { matchesFilter(it) }
-        val latest = CandidateJobMockData.getLatestJobs().filter { matchesFilter(it) }
-
-        rvRecommended.adapter = CandidateJobAdapter(
-            jobs = recommended,
-            isHorizontalCard = true,
-            onJobClick = { job -> openJobDetail(job) },
-            onBookmarkClick = { job -> toggleSaveJob(job) }
+        chip.setBackgroundResource(
+            if (isSelected) R.drawable.bg_candidate_chip_selected else R.drawable.bg_candidate_chip_normal
         )
-
-        rvLatest.adapter = CandidateJobAdapter(
-            jobs = latest,
-            isHorizontalCard = false,
-            onJobClick = { job -> openJobDetail(job) },
-            onBookmarkClick = { job -> toggleSaveJob(job) }
+        chip.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (isSelected) R.color.candidate_bg_white else R.color.candidate_text_primary
+            )
         )
-    }
-
-    private fun matchesFilter(job: CandidateJobItem): Boolean {
-        val matchKeyword = currentKeyword.isEmpty() ||
-                job.title.contains(currentKeyword, ignoreCase = true) ||
-                job.company.contains(currentKeyword, ignoreCase = true) ||
-                job.location.contains(currentKeyword, ignoreCase = true)
-
-        val matchCategory = when (selectedCategory) {
-            "" -> true
-            "Đà Nẵng" -> job.location.contains("Đà Nẵng", ignoreCase = true)
-            else -> job.category.equals(selectedCategory, ignoreCase = true)
-        }
-
-        val matchRemote = !onlyRemote || job.isRemote
-        return matchKeyword && matchCategory && matchRemote
     }
 
     private fun toggleSaveJob(job: CandidateJobItem) {
-        job.isSaved = !job.isSaved
-        val msg = if (job.isSaved) {
-            getString(R.string.candidate_detail_saved_success)
-        } else {
-            getString(R.string.candidate_detail_unsaved_success)
+        viewModel.toggleSaved(job.id) { nowSaved ->
+            if (isAdded) {
+                toast(if (nowSaved) R.string.candidate_detail_saved_success else R.string.candidate_detail_unsaved_success)
+            }
         }
-        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
 
     private fun openJobDetail(job: CandidateJobItem) {
-        val containerId = (view?.parent as? ViewGroup)?.id ?: android.R.id.content
-        parentFragmentManager.beginTransaction()
-            .replace(containerId, CandidateJobDetailFragment.newInstance(job))
-            .addToBackStack(null)
-            .commit()
+        startActivity(CandidateJobDetailActivity.newIntent(requireContext(), job.id))
     }
 }
