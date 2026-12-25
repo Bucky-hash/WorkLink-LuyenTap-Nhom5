@@ -105,4 +105,9 @@
     <string name="cv_error_no_session">Chưa đăng nhập, không thể lưu CV</string>
     <string name="apply_error_no_session">Chưa đăng nhập, không thể ứng tuyển</string>
     <string name="apply_error_already_applied">Bạn đã ứng tuyển tin này rồi</string>
+    <string name="cv_preview_title">Xem trước CV</string>
+    <string name="cv_preview_message">Tên CV: %1$s\nHọ tên: %2$s\nVị trí: %3$s\nEmail: %4$s\nSĐT: %5$s\nKỹ năng: %6$s\nHọc vấn: %7$d mục\nKinh nghiệm: %8$d mục</string>
+    <string name="cv_preview_empty">(chưa nhập)</string>
+    <string name="cv_preview_continue">Tiếp tục sửa</string>
+    <string name="cv_preview_save">Lưu CV</string>
 </resources>

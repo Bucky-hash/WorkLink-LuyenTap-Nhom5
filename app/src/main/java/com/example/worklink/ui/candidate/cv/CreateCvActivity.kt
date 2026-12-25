@@ -102,8 +102,8 @@ class CreateCvActivity : BaseActivity() {
         binding.tvCvSaveDraftTop.setOnClickListener { saveDraft() }
         binding.btnCvSaveDraft.setOnClickListener { saveDraft() }
         binding.btnCvSave.setOnClickListener { saveCv() }
-        // Chưa có màn xem trước / mục bổ sung trong Figma.
-        binding.btnCvPreview.setOnClickListener { toast(R.string.auth_feature_wip) }
+        // Chưa có mục bổ sung trong Figma.
+        binding.btnCvPreview.setOnClickListener { showPreview() }
         binding.btnAddSection.setOnClickListener { toast(R.string.auth_feature_wip) }
 
         binding.cvChatFab.apply {
@@ -187,6 +187,32 @@ class CreateCvActivity : BaseActivity() {
         experiences = experienceEntries.map { it.read() },
         skills = skillGroup.children.filterIsInstance<Chip>().map { it.text.toString() }.toList()
     )
+
+    // ---------------------------------------------------------------- xem trước
+
+    private fun showPreview() {
+        currentFocus?.hideKeyboard()
+        val draft = collectDraft()
+        val empty = getString(R.string.cv_preview_empty)
+        val message = getString(
+            R.string.cv_preview_message,
+            draft.title.ifBlank { empty },
+            draft.fullName.ifBlank { empty },
+            draft.targetPosition.ifBlank { empty },
+            draft.email.ifBlank { empty },
+            draft.phone.ifBlank { empty },
+            draft.skills.joinToString(", ").ifBlank { empty },
+            // Không đếm khối còn trống hoàn toàn
+            draft.educations.count { it != CvEducation() },
+            draft.experiences.count { it != CvExperience() }
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.cv_preview_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.cv_preview_continue, null)
+            .setPositiveButton(R.string.cv_preview_save) { _, _ -> saveCv() }
+            .show()
+    }
 
     // ---------------------------------------------------------------- lưu
 
