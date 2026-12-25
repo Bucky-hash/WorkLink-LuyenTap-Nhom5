@@ -79,6 +79,21 @@ class JobApprovalFragment : BaseFragment() {
         binding.edtAdminJobsSearch.doAfterTextChanged { viewModel.setQuery(it?.toString().orEmpty()) }
 
         viewModel.jobs.observe(viewLifecycleOwner) { adapter.submitList(it) }
+        // Quan sát số lượng tin theo trạng thái
+        viewModel.statusCounts.observe(viewLifecycleOwner) { counts ->
+
+            binding.tvAdminJobFilterAll.text =
+                "Tất cả (${counts[null] ?: 0})"
+
+            binding.tvAdminJobFilterPending.text =
+                "Chờ duyệt (${counts[JobStatus.PENDING] ?: 0})"
+
+            binding.tvAdminJobFilterApproved.text =
+                "Đã duyệt (${counts[JobStatus.APPROVED] ?: 0})"
+
+            binding.tvAdminJobFilterRejected.text =
+                "Từ chối (${counts[JobStatus.REJECTED] ?: 0})"
+        }
         viewModel.status.observe(viewLifecycleOwner) { selected ->
             chips.forEach { (status, chip) -> chip.isSelected = status == selected }
         }

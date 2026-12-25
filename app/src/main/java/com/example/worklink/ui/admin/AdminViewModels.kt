@@ -39,6 +39,24 @@ class AdminJobsViewModel(private val repo: AdminRepository) : ViewModel() {
     private val _status = MutableStateFlow<JobStatus?>(null)
     private val _query = MutableStateFlow("")
 
+    // Thống kê số lượng tin theo trạng thái real-time
+    val statusCounts: LiveData<Map<JobStatus?, Int>> =
+        repo.observeJobs().map { all ->
+            mapOf(
+                null to all.size,
+                JobStatus.PENDING to all.count {
+                    it.status == JobStatus.PENDING
+                },
+                JobStatus.APPROVED to all.count {
+                    it.status == JobStatus.APPROVED
+                },
+                JobStatus.REJECTED to all.count {
+                    it.status == JobStatus.REJECTED
+                }
+            )
+        }.asLiveData()
+
+
     val status: LiveData<JobStatus?> = _status.asLiveData()
     val jobs: LiveData<List<AdminJob>> = combine(
         repo.observeJobs().map { list -> list.map { it.toAdminJob() } }, _status, _query
