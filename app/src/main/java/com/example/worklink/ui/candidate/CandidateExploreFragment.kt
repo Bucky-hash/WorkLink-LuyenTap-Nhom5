@@ -17,7 +17,7 @@ import com.example.worklink.core.base.BaseFragment
 import com.example.worklink.core.ext.simpleViewModelFactory
 import com.example.worklink.databinding.FragmentCandidateExploreBinding
 import kotlinx.coroutines.launch
-
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * Tab Khám phá của Ứng viên, đọc tin đã duyệt từ Room qua [CandidateExploreViewModel].
  *  - "Đề xuất cho bạn": có CV thì xếp theo điểm phù hợp (D3), chưa có CV thì theo bộ lọc chip.
@@ -84,7 +84,7 @@ class CandidateExploreFragment : BaseFragment() {
 
             // Các nút chưa có màn đích.
             btnCandidateFilterSettings.setOnClickListener {
-                notReady(getString(R.string.candidate_cd_filter))
+                showSalaryFilter()
             }
             tvCandidateRecommendedSeeAll.setOnClickListener {
                 notReady(getString(R.string.candidate_section_recommended))
@@ -102,7 +102,37 @@ class CandidateExploreFragment : BaseFragment() {
             if (name.isNotEmpty()) binding.tvCandidateUserName.text = name
         }
     }
+    private fun showSalaryFilter() {
 
+        val labels = arrayOf(
+            "Tất cả",
+            "Từ 10tr",
+            "Từ 15tr",
+            "Từ 20tr"
+        )
+
+        val salaries = intArrayOf(
+            0,
+            10_000_000,
+            15_000_000,
+            20_000_000
+        )
+
+        val currentSalary =
+            viewModel.state.value?.filter?.minSalary ?: 0
+
+        val selected =
+            salaries.indexOf(currentSalary).coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Lọc theo mức lương")
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                viewModel.setMinSalary(salaries[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
     private fun render(state: ExploreState) = with(binding) {
         val context = requireContext()
         applyChipState(chipCandidateProgramming, state.filter.onlyProgramming)
