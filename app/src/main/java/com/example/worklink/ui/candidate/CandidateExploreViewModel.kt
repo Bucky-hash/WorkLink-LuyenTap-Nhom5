@@ -20,7 +20,8 @@ data class ExploreFilter(
     val keyword: String = "",
     val onlyProgramming: Boolean = true,
     val onlyRegion: Boolean = false,
-    val onlyRemote: Boolean = false
+    val onlyRemote: Boolean = false,
+    val minSalary: Int = 0
 )
 
 data class ScoredJob(val job: JobEntity, val score: Int?)
@@ -60,7 +61,10 @@ class CandidateExploreViewModel(
     ) { jobs, savedIds, cv, f ->
         val profile = cv?.toCandidateProfile()
         val region = cv?.cv?.address?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() } ?: defaultRegion
-        val byKeyword = jobs.filter { matchesKeyword(it, f.keyword) }
+        val byKeyword = jobs.filter {
+            matchesKeyword(it, f.keyword) &&
+                    it.salaryMax >= f.minSalary.toLong()
+        }
         val byChips = byKeyword.filter { matchesChips(it, f, region) }
 
         val recommended = if (profile != null && profile.isUsable) {
@@ -85,7 +89,11 @@ class CandidateExploreViewModel(
     fun toggleProgramming() { filter.value = filter.value.copy(onlyProgramming = !filter.value.onlyProgramming) }
     fun toggleRegion() { filter.value = filter.value.copy(onlyRegion = !filter.value.onlyRegion) }
     fun toggleRemote() { filter.value = filter.value.copy(onlyRemote = !filter.value.onlyRemote) }
-
+    fun setMinSalary(minSalary: Int) {
+        filter.value = filter.value.copy(
+            minSalary = minSalary
+        )
+    }
     fun toggleSaved(jobId: Long, onDone: (Boolean) -> Unit) {
         viewModelScope.launch { onDone(jobRepository.toggleSaved(jobId)) }
     }
